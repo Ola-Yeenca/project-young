@@ -87,6 +87,10 @@ Applications → Railway → Configure**.
   Railway's private network. Sent to the api's public domain instead, Railway's
   edge would replace the visitor's address with the web service's, and every
   visitor would share one rate limit.
+- `NEXT_PUBLIC_GA_ID` (optional) = the Google Analytics 4 measurement ID,
+  `G-XXXXXXXXXX`. With it set, the site asks each visitor before loading
+  Google Analytics and the privacy page describes it. Without it there is no
+  analytics and no banner. Also read at build time.
 - Both are read at build time (the rewrites are fixed during `next build`), so
   changing either needs a redeploy, not just a restart.
 - Custom domains `fromthehouseofyoung.com` and `www.fromthehouseofyoung.com`.

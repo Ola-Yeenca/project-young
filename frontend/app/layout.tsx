@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { getCity, getGlobal } from "@/lib/server";
 import { SiteProvider } from "@/components/site";
 import { Dock, Footer, Header } from "@/components/shell";
+import { Analytics } from "@/components/analytics";
 import { Effects } from "@/components/effects";
 import { SheetHost } from "@/components/sheets/SheetHost";
 import { ShellSkeleton } from "@/components/skeleton";
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Suspense fallback={<ShellSkeleton />}>
             <Site>{children}</Site>
           </Suspense>
+          <Analytics />
         </div>
       </body>
     </html>
