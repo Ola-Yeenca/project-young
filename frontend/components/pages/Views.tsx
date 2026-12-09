@@ -119,6 +119,16 @@ function Gallery({ initial }: { initial?: string }) {
     setSel(s);
     window.history.replaceState(null, "", s === "All" ? "/gallery" : `/gallery/${s}`);
   };
+  // Loaded with no photos in any album: say so, with no album or order filters.
+  if (bundle && !interleave(albums).length)
+    return (
+      <div className="wrap blk">
+        <div className="sh">
+          <h2>Albums</h2>
+        </div>
+        <p className="mono">Photos from our nights go up here soon</p>
+      </div>
+    );
   return (
     <div className="wrap blk">
       <div className="sh" data-rv="">

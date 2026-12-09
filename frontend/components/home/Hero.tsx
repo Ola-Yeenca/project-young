@@ -385,7 +385,13 @@ export function Hero() {
               <i></i>
               <i></i>
             </span>
-            <span className="mono">{`${playing ? "HOY Radio" : "Now spinning"} · ${city?.name ?? ""}${onAir ? ` · ${onAir.title} by ${onAir.artist}` : groove ? ` · ${groove.label}` : ""}`}</span>
+            {/* Idle, the line describes the event (its own genre, if set); the radio's groove is
+                picked per visit from the city's sound, so it is named only while it plays. */}
+            <span className="mono">
+              {playing
+                ? `HOY Radio · ${city?.name ?? ""}${onAir ? ` · ${onAir.title} by ${onAir.artist}` : groove ? ` · ${groove.label}` : ""}`
+                : `Now spinning · ${city?.name ?? ""}${e?.music_style_label ? ` · ${e.music_style_label}` : ""}`}
+            </span>
           </div>
           <h1 key={tok}>{e ? <Words parts={titleParts(e.title)} /> : ready && <Words parts={titleParts("New dates soon")} />}</h1>
           <div className="kv swap" key={`kv:${tok}`}>
@@ -443,7 +449,8 @@ export function Hero() {
               </div>
               <button className="label" aria-pressed={playing} onClick={toggle}>
                 <span className="in">
-                  <small>{`N° ${e ? pad(cur + 1) : "00"} · ${bpm} BPM`}</small>
+                  {/* The tempo playing, or the event's own; never a per-visit number at rest. */}
+                  <small>{`N° ${e ? pad(cur + 1) : "00"}${playing ? ` · ${bpm} BPM` : e?.bpm ? ` · ${e.bpm} BPM` : ""}`}</small>
                   <b>{e ? e.title : city?.name}</b>
                   <span className="pl">{playing ? "Stop" : "Play"}</span>
                 </span>

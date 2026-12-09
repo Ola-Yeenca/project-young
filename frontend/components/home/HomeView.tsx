@@ -13,7 +13,7 @@ import { useSite } from "../site";
  * setRecord()); the rest is keyed by city so it re-renders.
  */
 export function HomeView() {
-  const { slug } = useSite();
+  const { slug, bundle } = useSite();
   return (
     <section className="view active" id="v-home">
       <Hero />
@@ -33,15 +33,16 @@ export function HomeView() {
           </div>
           <Calendar />
         </div>
-        <div className="night grain">
-          <div className="wrap blk">
-            <Lineup home />
+        {/* No roster yet: leave the band out rather than show filters with no names. */}
+        {(!bundle || bundle.talent.length > 0) && (
+          <div className="night grain">
+            <div className="wrap blk">
+              <Lineup home />
+            </div>
           </div>
-        </div>
+        )}
         <Community />
-        <div className="wrap blk" style={{ paddingTop: 0 }}>
-          <FloorStrip />
-        </div>
+        <FloorStrip />
         <Closing />
       </Fragment>
     </section>
