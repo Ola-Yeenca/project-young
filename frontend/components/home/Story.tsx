@@ -77,9 +77,7 @@ export function AboutView() {
           </div>
         </div>
       </div>
-      <div className="wrap blk" style={{ paddingTop: 0 }} key={slug}>
-        <FloorStrip />
-      </div>
+      <FloorStrip key={slug} />
       {site?.community && (
         <div className="wrap blk" style={{ paddingTop: 0 }}>
           <div className="sh" data-rv="">

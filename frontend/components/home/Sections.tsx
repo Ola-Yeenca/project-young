@@ -302,6 +302,19 @@ export function Lineup({ home }: { home: boolean }) {
   const { bundle, city, openSheet } = useSite();
   const [cat, setCat] = useState("All");
   const list = (bundle?.talent ?? []).filter((t) => cat === "All" || t.group === cat);
+  // Loaded with nobody on the roster: say so, with no filters or names to pick.
+  if (bundle && !bundle.talent.length)
+    return (
+      <div className="intro">
+        <span className="mono">
+          {home ? "On the roster" : "Talent"} · {city?.name}
+        </span>
+        <p>We&apos;re putting the {city?.name ?? ""} roster together. To book an artist, DJ or host in the meantime, get in touch.</p>
+        <Link className="btn sm" href="/contact" style={{ justifySelf: "start", borderColor: "var(--night-line)", color: "var(--night-fg)" }}>
+          Contact us <span className="ar">→</span>
+        </Link>
+      </div>
+    );
   return (
     <>
       <div className="intro" data-rv="">
@@ -358,12 +371,16 @@ export function Lineup({ home }: { home: boolean }) {
 
 /* ---------------- from the floor ---------------- */
 
+/** The strip in its padded block; nothing at all once the city is loaded with no photos. */
 export function FloorStrip() {
   const { bundle } = useSite();
   const shots = interleave(bundle?.albums ?? []).slice(0, 8);
+  if (bundle && !shots.length) return null;
   return (
-    <div className="strip" id="home-strip" data-drift="">
-      <Frames shots={shots} prefix="home" />
+    <div className="wrap blk" style={{ paddingTop: 0 }}>
+      <div className="strip" id="home-strip" data-drift="">
+        <Frames shots={shots} prefix="home" />
+      </div>
     </div>
   );
 }
