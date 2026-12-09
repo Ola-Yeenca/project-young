@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import { AnalyticsSetting } from "@/components/analytics";
 import { DeviceSetting } from "@/components/gallery/Lightbox";
 import { Company, ContactUs, UPDATED, ticketSellers } from "@/components/legal";
 import { getGlobal } from "@/lib/server";
 
 export const metadata: Metadata = { title: "Privacy" };
+
+// Set on the web service when Google Analytics is switched on (see lib/analytics.ts).
+const GA = !!process.env.NEXT_PUBLIC_GA_ID;
 
 export default async function Page() {
   const { site, cities } = await getGlobal();
@@ -77,15 +81,29 @@ export default async function Page() {
         <h3 id="cookies">Cookies and browser storage</h3>
         <p>
           The site sets one cookie, <code>hoy_city</code>, which remembers the city you picked for a year. Your browser also keeps your answer to the gallery device
-          question and, if you share music answers, the random code described above. That&apos;s all. The site uses no analytics or advertising cookies and no
-          third-party trackers, so there&apos;s no cookie banner. The team&apos;s Studio uses sign-in cookies for staff only.
+          question and, if you share music answers, the random code described above.{" "}
+          {GA
+            ? "Those are always on, because the site needs them to work."
+            : "That\u2019s all. The site uses no analytics or advertising cookies and no third-party trackers, so there\u2019s no cookie banner."}{" "}
+          The team&apos;s Studio uses sign-in cookies for staff only.
         </p>
+        {GA && (
+          <>
+            <p>
+              If you allow it, we also use Google Analytics to see how many people visit, which pages they open and roughly where they come from. It sets cookies
+              (<code>_ga</code> and <code>_ga_*</code>, kept for up to two years) and sends Google your page views, your device and browser type and an approximate
+              location worked out from your IP address. Nothing is loaded from Google and no analytics cookie is set unless you say yes, and we don&apos;t use
+              advertising cookies. You can change your choice here at any time. Turning it off deletes the cookies.
+            </p>
+            <AnalyticsSetting />
+          </>
+        )}
 
         <h3 id="services">Services we use</h3>
         <p>
           Railway hosts the website and its server in its EU region. Supabase stores the database and uploaded photos and media in Paris, in the EU. Resend delivers
           the site&apos;s emails, such as enquiry notifications and confirmations. When error monitoring is on, Sentry receives the server&apos;s error reports,
-          without IP addresses or cookies. They handle data only on our behalf. If any of them may access data from outside the EU, the European Commission&apos;s
+          without IP addresses or cookies.{GA && " If you allow analytics, Google Ireland provides Google Analytics."} They handle data only on our behalf. If any of them may access data from outside the EU, the European Commission&apos;s
           standard contractual clauses cover the transfer.
         </p>
 
