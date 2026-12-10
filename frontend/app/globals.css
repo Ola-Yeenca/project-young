@@ -147,10 +147,10 @@ nav.top a:hover::after,nav.top a.on::after{transform:scaleX(1);transform-origin:
 .sheen{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 210deg,transparent 0 18%,rgba(255,255,255,.26) 24%,transparent 32% 68%,rgba(255,255,255,.14) 74%,transparent 82%);mix-blend-mode:soft-light;pointer-events:none}
 .label{position:absolute;left:50%;top:50%;width:37%;aspect-ratio:1/1;max-width:100%;transform:translate(-50%,-50%);border-radius:50%;background:var(--gold);color:#14110D;display:grid;place-items:center;text-align:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 6px 20px rgba(0,0,0,.25);transition:transform .5s var(--ease)}
 .label:hover{transform:translate(-50%,-50%) scale(1.06)}
-.label .in{display:grid;gap:5px;justify-items:center;padding:12%}
+.label .in{display:grid;gap:6px;justify-items:center;padding:15% 8%}
 /* record label art: the one place labels may sit under 12px */
-.label small{font-family:var(--mono);font-size:clamp(.5rem,1.2cqw,.62rem);font-weight:500;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
-.label b{font-family:var(--serif);font-size:clamp(1.05rem,2.9cqw,1.6rem);font-weight:500;letter-spacing:.02em;line-height:1;text-wrap:balance}
+.label small{font-family:var(--mono);font-size:clamp(.5rem,1.2cqw,.62rem);font-weight:500;letter-spacing:.1em;white-space:nowrap;text-transform:uppercase;opacity:.75}
+.label b{font-family:var(--serif);font-size:clamp(.95rem,2.5cqw,1.4rem);font-weight:500;letter-spacing:.02em;line-height:1.02;text-wrap:balance}
 .label .pl{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:clamp(.5rem,1.1cqw,.6rem);font-weight:500;letter-spacing:.14em;text-transform:uppercase;border:1px solid rgba(20,17,13,.35);border-radius:999px;padding:3px 8px}
 .label .pl::before{content:"";width:0;height:0;border-left:6px solid #14110D;border-top:4px solid transparent;border-bottom:4px solid transparent}
 .playing .label .pl::before{width:6px;height:7px;border:0;border-inline:2px solid #14110D}
@@ -160,7 +160,7 @@ nav.top a:hover::after,nav.top a.on::after{transform:scaleX(1);transform-origin:
 .tonearm.lift{transform:rotate(-14deg)!important;transition-duration:.4s}
 @container app (min-width:900px){.tonearm{display:block}}
 .tonearm svg{width:100%;height:100%;overflow:visible}
-.hint{position:absolute;left:50%;bottom:-6px;transform:translate(-50%,100%);font-family:var(--mono);font-size:.75rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);white-space:nowrap;transition:opacity .4s}
+.hint{position:absolute;left:50%;bottom:-6px;transform:translate(-50%,100%);width:100%;font-family:var(--mono);font-size:.72rem;font-weight:500;letter-spacing:.16em;line-height:1.7;text-transform:uppercase;text-align:center;text-wrap:balance;color:var(--mute);transition:opacity .4s}
 
 .buy{order:3;display:grid;gap:16px;justify-items:start}
 @container app (min-width:900px){.buy{justify-items:end;text-align:right;padding-right:clamp(0px,4cqw,60px)}}
