@@ -536,6 +536,37 @@ footer{--np:0px;border-top:1px solid var(--line);padding:36px 0 calc(var(--dock-
 .links{display:flex;gap:6px;flex-wrap:wrap}
 .links a{display:inline-flex;align-items:center;min-height:44px;font-size:.84rem;padding:0 16px;border:1px solid var(--line-2);border-radius:999px;color:var(--mute);transition:all .2s}
 .links a:hover{color:var(--gold-deep);border-color:var(--gold)}
+/* talent sheet: booking details, availability, how booking works */
+.tsec{display:grid;gap:12px}
+.tsec>h3{font-family:var(--mono);font-size:.75rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);line-height:1.6}
+.kv .pre{white-space:pre-line}
+.cal{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:18px}
+.cal-m{display:grid;gap:8px;align-content:start;min-width:0}
+.cal-m>b{font-family:var(--serif);font-size:1.2rem;font-weight:400;line-height:1.1;color:var(--ink)}
+.cal-w,.cal ol{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-variant-numeric:lining-nums tabular-nums}
+.cal-w{font-size:.62rem;font-weight:500;letter-spacing:.08em;color:var(--mute);padding-bottom:4px;border-bottom:1px solid var(--line)}
+.cal ol{list-style:none;margin:0;padding:0;row-gap:2px}
+.cal li{display:grid;place-items:center;aspect-ratio:1;font-size:.74rem;color:var(--ink-2);border-radius:50%}
+.cal li.past{color:var(--line-2)}
+.cal li.now{box-shadow:inset 0 0 0 1px var(--gold)}
+.cal li.bk,.cal-k s{color:var(--mute);opacity:.62;text-decoration:line-through 1px var(--gold);font-variant-numeric:lining-nums tabular-nums}
+.cal-k{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px;font-size:.78rem;color:var(--mute)}
+.cal-k s{font-size:.74rem}
+.cal-k span{color:var(--line-2)}
+@media (max-width:499px){
+  /* the sheet is the full phone width: show a month and a half, swipe for the rest */
+  .cal{grid-auto-columns:64%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px}
+  .cal::-webkit-scrollbar{display:none}
+  .cal-m{scroll-snap-align:start}
+  .cal li{font-size:.8rem}
+}
+.hb{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.hb li{display:grid;align-content:start;gap:2px;padding:12px 14px 14px 0;border-bottom:1px solid var(--line);font-size:.84rem;color:var(--mute);line-height:1.45}
+.hb li:nth-child(even){padding:12px 0 14px 14px;border-left:1px solid var(--line)}
+.hb .n{font-family:var(--serif);font-style:italic;font-size:1.5rem;line-height:1;color:var(--gold-deep)}
+.hb b{font-weight:500;color:var(--ink);font-size:.92rem;margin-top:4px}
+.taken{font-family:var(--sans);font-size:.82rem;font-weight:400;letter-spacing:.005em;text-transform:none;line-height:1.5;color:var(--gold-deep)}
+.taken:empty{display:none}
 .wipe{position:fixed;inset:0;z-index:60;display:none;place-items:center;color:#EEE8DC;pointer-events:none;overflow:hidden}
 .wipe.on{display:grid}
 .wipe .stage{position:absolute;inset:0;background:#0A0908;opacity:0}

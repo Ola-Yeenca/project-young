@@ -9,6 +9,7 @@ import { seedOf } from "@/lib/format";
 import type { Talent, TalentDetail } from "@/lib/types";
 import { Img } from "../ui";
 import { useSite } from "../site";
+import { Availability } from "./Availability";
 import { BookingForm } from "./BookingForm";
 import { Close, SheetError } from "./parts";
 
@@ -64,10 +65,6 @@ export function TalentSheet({ slug }: { slug: string }) {
                 </div>
               )}
               <div>
-                <span>Based</span>
-                <span>{d.travels ? `${d.city.name}, travels` : d.city.name}</span>
-              </div>
-              <div>
                 <span>Reply</span>
                 <span>Within one working day</span>
               </div>
@@ -81,10 +78,15 @@ export function TalentSheet({ slug }: { slug: string }) {
                 ))}
               </div>
             )}
+            <BookingDetails d={d} style={i(3)} />
             {d.booking_available ? (
-              <BookingForm talent={d.slug} name={d.name} style={i(3)} />
+              <>
+                <Availability unavailable={d.unavailable ?? []} style={i(4)} />
+                <HowBooking style={i(5)} />
+                <BookingForm talent={d.slug} name={d.name} unavailable={d.unavailable ?? []} style={i(6)} />
+              </>
             ) : (
-              <p className="note" style={i(3)}>
+              <p className="note" style={i(4)}>
                 {d.name} isn&apos;t taking bookings right now.
               </p>
             )}
@@ -92,5 +94,67 @@ export function TalentSheet({ slug }: { slug: string }) {
         )}
       </div>
     </>
+  );
+}
+
+/** Set, fee guide, tech and travel. Each row only when there is something to say. */
+function BookingDetails({ d, style }: { d: TalentDetail; style?: React.CSSProperties }) {
+  // `?? []`: an API from before these fields existed still renders the sheet.
+  const cities = d.travel_cities ?? [];
+  const travel = d.travels ? (cities.length ? `travels to ${cities.join(", ")}` : "travels") : "";
+  return (
+    <section className="tsec" style={style} aria-labelledby="t-details">
+      <h3 id="t-details">Booking details</h3>
+      <div className="kv">
+        {d.set_length && (
+          <div>
+            <span>Set</span>
+            <span>{d.set_length}</span>
+          </div>
+        )}
+        {d.booking_available && (
+          <div>
+            <span>Fee</span>
+            <span>{d.fee ?? "Fee on request"}</span>
+          </div>
+        )}
+        {d.tech_needs && (
+          <div>
+            <span>Tech</span>
+            <span className="pre">{d.tech_needs}</span>
+          </div>
+        )}
+        <div>
+          <span>Based</span>
+          <span>{travel ? `${d.city.name} · ${travel}` : d.city.name}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const STEPS: [string, string][] = [
+  ["Enquire", "Tell us the date, the place and the crowd."],
+  ["Quote", "We come back with a price and what’s included."],
+  ["Hold", "We hold the date for you."],
+  ["Confirmed", "Contract and deposit. Everything goes through House of Young."],
+];
+
+function HowBooking({ style }: { style?: React.CSSProperties }) {
+  return (
+    <section className="tsec" style={style} aria-labelledby="t-how">
+      <h3 id="t-how">How booking works</h3>
+      <ol className="hb">
+        {STEPS.map(([title, text], n) => (
+          <li key={title}>
+            <span className="n" aria-hidden="true">
+              {n + 1}
+            </span>
+            <b>{title}</b>
+            <span>{text}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

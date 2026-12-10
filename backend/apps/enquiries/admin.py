@@ -13,7 +13,11 @@ def status_action(status, label):
     return action
 
 
-ACTIONS = [status_action(s, label) for s, label in EnquiryBase.Status.choices if s in {"in_progress", "won", "lost", "closed", "spam"}]
+ACTIONS = [
+    status_action(s, label)
+    for s, label in EnquiryBase.Status.choices
+    if s in {"in_progress", "quoted", "hold", "won", "lost", "closed", "spam"}
+]
 
 
 class EnquiryAdminMixin:
