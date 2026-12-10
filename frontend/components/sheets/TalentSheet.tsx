@@ -81,9 +81,9 @@ export function TalentSheet({ slug }: { slug: string }) {
             <BookingDetails d={d} style={i(3)} />
             {d.booking_available ? (
               <>
-                <Availability unavailable={d.unavailable} style={i(4)} />
+                <Availability unavailable={d.unavailable ?? []} style={i(4)} />
                 <HowBooking style={i(5)} />
-                <BookingForm talent={d.slug} name={d.name} unavailable={d.unavailable} style={i(6)} />
+                <BookingForm talent={d.slug} name={d.name} unavailable={d.unavailable ?? []} style={i(6)} />
               </>
             ) : (
               <p className="note" style={i(4)}>
@@ -99,7 +99,9 @@ export function TalentSheet({ slug }: { slug: string }) {
 
 /** Set, fee guide, tech and travel. Each row only when there is something to say. */
 function BookingDetails({ d, style }: { d: TalentDetail; style?: React.CSSProperties }) {
-  const travel = d.travels ? (d.travel_cities.length ? `travels to ${d.travel_cities.join(", ")}` : "travels") : "";
+  // `?? []`: an API from before these fields existed still renders the sheet.
+  const cities = d.travel_cities ?? [];
+  const travel = d.travels ? (cities.length ? `travels to ${cities.join(", ")}` : "travels") : "";
   return (
     <section className="tsec" style={style} aria-labelledby="t-details">
       <h3 id="t-details">Booking details</h3>
