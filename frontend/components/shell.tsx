@@ -3,12 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useSite } from "./site";
+import { MenuButton, MobileMenu } from "./MobileMenu";
 import { beatEnv, stop } from "@/lib/audio";
 import { fmtT, isHttp } from "@/lib/format";
 import mark from "@/public/hoy-mark.jpg";
 
-const NAV = [
+export const NAV = [
   ["/events", "Events"],
   ["/talent", "Talent"],
   ["/gallery", "Gallery"],
@@ -19,7 +21,7 @@ const NAV = [
 
 export const MOTTO = "The Vision Is Ours.";
 
-const section = (path: string) => "/" + (path.split("/")[1] ?? "");
+export const section = (path: string) => "/" + (path.split("/")[1] ?? "");
 
 /** Ticks once a second; the value is only used to re-render clocks. */
 export function useTick() {
@@ -89,32 +91,42 @@ export function Header() {
   const { view, global } = useSite();
   const on = section(view);
   const business = !!global.site?.business_enabled;
+  const pathname = usePathname();
+  // The menu belongs to the page it was opened on, so any navigation closes it.
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt !== null && openAt === pathname;
+  const close = () => setOpenAt(null);
+  const menuBtn = useRef<HTMLButtonElement>(null);
   return (
-    <header>
-      <div className="wrap bar">
-        <Link className="brand" href="/" aria-label="House of Young, home">
-          <span className="m">
-            <Image src={mark} alt="" width={34} height={34} priority />
-          </span>
-          <span className="w">House of Young</span>
-        </Link>
-        <nav className="top">
-          {NAV.filter(([href]) => business || href !== "/business").map(([href, label]) => (
-            <Link key={href} href={href} className={on === href ? "on" : ""}>
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="hr">
-          <Clock />
-          <CitySwitch />
+    <>
+      <header className={open ? "menu-open" : undefined}>
+        <div className="wrap bar">
+          <Link className="brand" href="/" aria-label="House of Young, home" onClick={close}>
+            <span className="m">
+              <Image src={mark} alt="" width={34} height={34} priority />
+            </span>
+            <span className="w">House of Young</span>
+          </Link>
+          <nav className="top">
+            {NAV.filter(([href]) => business || href !== "/business").map(([href, label]) => (
+              <Link key={href} href={href} className={on === href ? "on" : ""}>
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <div className="hr">
+            <Clock />
+            <CitySwitch />
+            <MenuButton ref={menuBtn} open={open} onClick={() => setOpenAt(open ? null : pathname)} />
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+      <MobileMenu open={open} close={close} button={menuBtn} />
+    </>
   );
 }
 
-const SOCIAL = [
+export const SOCIAL = [
   ["instagram_url", "Instagram", <><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r=".6" /></>],
   ["tiktok_url", "TikTok", <><path d="M14 3.5v11a3.5 3.5 0 1 1-3.5-3.5M14 3.5c.4 2.6 2.1 4.3 5 4.6" /></>],
   ["youtube_url", "YouTube", <><rect x="2.5" y="5.5" width="19" height="13" rx="4" /><path d="M10 9.2v5.6l4.8-2.8z" /></>],
@@ -167,65 +179,14 @@ export function Footer() {
   );
 }
 
-const TABS = [
-  ["/events", "Events", <><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></>],
-  ["/talent", "Talent", <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M6 11a6 6 0 0 0 12 0M12 17v4" /></>],
-  ["/gallery", "Gallery", <><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" /></>],
-  ["/shop", "Shop", <><path d="M5 8h14l-1.2 12H6.2z" /><path d="M9 8a3 3 0 0 1 6 0" /></>],
-  ["/business", "Business", <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5h6v2M3 13h18" /></>],
-  ["/contact", "Contact", <><path d="M4 6h16v10H8l-4 4z" /></>],
-] as const;
-
-const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /**
- * Mobile dock: a floating tab bar. The dock itself has no height; the bar and the now-playing pill
- * hang from its bottom edge (--dock-h clears the bar), and the footer pads by the same amount.
- * Keep .np inside .dock.
+ * Now playing: the HOY Radio pill, bottom-left over every page. The dock has no height; the pill hangs
+ * from its bottom edge, clear of the safe-area inset (--dock-h). Keep .np inside .dock.
  */
 export function Dock() {
-  const { view, playing, records, grooves, cur, global, onAir } = useSite();
-  const business = !!global.site?.business_enabled;
-  const on = section(view);
-  const tabs = TABS.filter(([href]) => business || href !== "/business");
-  const at = tabs.findIndex(([href]) => href === on);
-  // Off the tabbed sections the knob fades out where it was rather than sliding home.
-  const [last, setLast] = useState(at);
-  if (at >= 0 && at !== last) setLast(at);
-  const bar = useRef<HTMLElement>(null);
-  const knob = useRef<HTMLSpanElement>(null);
-  const was = useRef(at);
+  const { playing, records, grooves, cur, onAir } = useSite();
   const e = records[cur];
   const eq = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const from = was.current;
-    was.current = at;
-    if (from < 0 || at < 0 || from === at || still()) return;
-    knob.current?.animate([{ scale: "1 1" }, { scale: "1.2 .86", offset: 0.4 }, { scale: "1 1" }], { duration: 560, easing: "cubic-bezier(.3,.7,.3,1)" });
-  }, [at]);
-  // Shrinks while you scroll down and comes back on the way up; every page starts with it full.
-  useEffect(() => {
-    const el = bar.current;
-    if (!el || still()) return;
-    let y0 = scrollY,
-      raf = 0;
-    const tick = () => {
-      raf = 0;
-      const y = scrollY;
-      if (Math.abs(y - y0) < 10) return;
-      el.toggleAttribute("data-min", y > y0 && y > 120);
-      y0 = y;
-    };
-    const onScroll = () => {
-      raf ||= requestAnimationFrame(tick);
-    };
-    addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(raf);
-      el.removeAttribute("data-min");
-    };
-  }, [on]);
   // The pill's eq bars follow the beat on every page (the hero's loop only runs on Home).
   useEffect(() => {
     if (!playing) return;
@@ -255,17 +216,6 @@ export function Dock() {
           ■
         </button>
       </div>
-      <nav className="tabs" ref={bar} aria-label="Sections" style={{ "--n": tabs.length, "--i": Math.max(0, at >= 0 ? at : last) } as React.CSSProperties}>
-        <span className={at < 0 ? "knob off" : "knob"} ref={knob}></span>
-        {tabs.map(([href, label, icon]) => (
-          <Link key={href} href={href} className={on === href ? "on" : ""} aria-current={on === href ? "page" : undefined}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              {icon}
-            </svg>
-            <span>{label}</span>
-          </Link>
-        ))}
-      </nav>
     </div>
   );
 }
