@@ -14,7 +14,7 @@
     <div class="v">
       <div class="big">{{ k.value }}{% if k.unit %}<small>{{ k.unit }}</small>{% endif %}</div>
       <div class="foot">
-        {% if k.delta %}<span class="delta {{ k.delta.dir }}"><i>{% if k.delta.dir == 'down' %}<svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>{% else %}<svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>{% endif %}</i>{{ k.delta.text }}</span>{% endif %}
+        {% if k.delta %}<span class="delta {{ k.delta.dir }}">{% if k.delta.dir == 'down' %}<i><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></i>{% elif k.delta.dir == 'up' %}<i><svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></i>{% endif %}{{ k.delta.text }}</span>{% endif %}
         {% if k.progress is not None %}<span class="progress"><i class="{{ k.progress_class }}" style="width:{{ k.progress }}%"></i></span>{% endif %}
         <span>{{ k.note }}</span>
       </div>
@@ -28,7 +28,7 @@
     <section class="card">
       <div class="card-h">
         <span class="badge-ico">{% include "studio/_i.html" with i="calendar" %}</span>
-        <h2>Coming up</h2><span class="tag">{{ rows|length }} events</span>
+        <h2>Coming up</h2><span class="tag">{{ rows|length }} event{{ rows|length|pluralize }}</span>
         <span class="grow"></span>
         <a class="link" href="{% url 'studio:events' %}">Open events board {% include "studio/_i.html" with i="arrow" %}</a>
       </div>
@@ -80,14 +80,25 @@
           {% else %}<p class="muted">No booking enquiries yet. The acts people ask for most will show up here.</p>{% endif %}
         </div>
       </section>
+      {% if tickets is not None %}
       <section class="card">
-        <div class="card-h"><span class="badge-ico">{% include "studio/_i.html" with i="clock" %}</span><h2>Recent activity</h2></div>
-        <div class="acts-list">
-          {% for a in activity %}
-          <div class="act"><span class="av">{{ a.user|initials }}</span><span><b style="font-weight:500">{{ a.user.get_short_name|default:a.user.get_username }}</b> {% if a.is_addition %}added{% elif a.is_deletion %}deleted{% else %}updated{% endif %} {{ a.object_repr|truncatechars:38 }}<small>{{ a.content_type.name|capfirst }} · {{ a.action_time|ago }}</small></span></div>
-          {% empty %}<div class="card-b muted">Changes the team makes will show up here.</div>{% endfor %}
+        <div class="card-h"><span class="badge-ico">{% include "studio/_i.html" with i="ticket" %}</span><h2>Tickets</h2><span class="grow"></span><a class="link" href="{% url 'studio:tickets' %}">Open tickets {% include "studio/_i.html" with i="arrow" %}</a></div>
+        {% if tickets %}
+        <div class="tk-list">
+          {% for r in tickets %}
+          <a class="tk-row" href="{% url 'studio:ticket_event' r.e.pk %}">
+            <span style="min-width:0"><b>{{ r.e.title }}</b><small>{{ r.e.local_starts_at|date:"D d M" }} · {{ r.when.rel }}</small></span>
+            <span class="n"><b>{{ r.views }}</b><small>view{{ r.views|pluralize }}</small></span>
+            <span class="n"><b>{{ r.buy_clicks }}</b><small>Buy click{{ r.buy_clicks|pluralize }}</small></span>
+          </a>
+          {% endfor %}
         </div>
+        <p class="tk-foot">Last 30 days, counted on the HOY site</p>
+        {% else %}
+        <div class="card-b muted">No upcoming events yet. Their views and Buy clicks show up here.</div>
+        {% endif %}
       </section>
+      {% endif %}
     </div>
   </div>
 

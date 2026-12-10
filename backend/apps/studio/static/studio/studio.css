@@ -264,11 +264,6 @@ details.table td,details.table th{padding:5px 6px;border-bottom:1px solid var(--
 .hbar .t i{display:block;height:100%;background:var(--s-a);border-radius:0 4px 4px 0;transform-origin:left;animation:grow .9s var(--ease) both}
 .hbar b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 .hbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.acts-list{display:grid}
-.act{display:flex;gap:12px;padding:11px 18px;border-top:1px solid var(--line);font-size:.86rem}
-.act:first-child{border-top:0}
-.act .av{width:30px;height:30px;font-size:.64rem}
-.act small{display:block;color:var(--mute);font-size:.78rem}
 
 /* ================= enquiries ================= */
 .inbox{display:grid;grid-template-columns:minmax(320px,420px) minmax(0,1fr);gap:18px;align-items:start}
@@ -483,6 +478,7 @@ input.file{font:inherit;font-size:.84rem;color:var(--mute);max-width:100%}
 .tk-row b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tk-row small{display:block;color:var(--mute);font-size:.78rem;white-space:nowrap}
 .tk-row .n{text-align:right;font-variant-numeric:tabular-nums}
+.tk-foot{padding:2px 18px 14px;font-size:.78rem;color:var(--mute)}
 /* daily bars: views behind, Buy clicks in front, one scale. The SVG stretches; labels are HTML. */
 .bars-plot{position:relative;padding-top:8px}
 .bars{width:100%;height:170px;display:block;overflow:visible}

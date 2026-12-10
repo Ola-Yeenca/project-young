@@ -110,3 +110,28 @@ class StudioTicketsTests(HOYTestCase):
         self.assertTrue(all(c["vh"] == 0 and c["kh"] == 0 for c in quiet["cols"]))
         labelled = [c for c in chart["cols"] if c["label"]]
         self.assertTrue(labelled and all(c["date"].weekday() == 0 for c in labelled))
+
+
+class OverviewTicketsCardTests(HOYTestCase):
+    def setUp(self):
+        valencia = f.city("Valencia")
+        self.night = f.event(valencia, title="Afrobeats Night")
+        EventDay.objects.create(event=self.night, day=stats.city_today(self.night), views=7, buy_clicks=1)
+        self.client.force_login(User.objects.create_superuser("boss", "boss@hoy.example", "a-long-password-1"))
+
+    def test_tickets_card_replaces_recent_activity(self):
+        html = self.client.get(reverse("studio:overview")).content.decode()
+        self.assertNotIn("Recent activity", html)
+        self.assertIn("Open tickets", html)
+        self.assertIn(reverse("studio:ticket_event", args=[self.night.pk]), html)
+        self.assertIn("<b>7</b><small>views</small>", html)
+        self.assertIn("<b>1</b><small>Buy click</small>", html)
+
+    def test_copy_counts_read_naturally(self):
+        html = self.client.get(reverse("studio:overview")).content.decode()
+        self.assertIn('<span class="tag">1 event</span>', html)
+        self.assertNotIn(">1 events<", html)
+        self.assertIn("<small>event</small>", html)
+        self.assertIn("1 live<", html)
+        self.assertNotIn("0 draft", html)
+        self.assertIn('<span class="delta flat">No change</span>', html)
