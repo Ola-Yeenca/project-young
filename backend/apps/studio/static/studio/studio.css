@@ -522,6 +522,8 @@ input.file{font:inherit;font-size:.84rem;color:var(--mute);max-width:100%}
 .tabbar{display:none}
 
 /* ================= talent bookings ================= */
+/* Taller than a screen once availability is in: let it scroll with the page instead of sticking. */
+.preview.tall{position:static}
 .team-only{display:grid;gap:12px;margin-top:16px;padding:14px;border-radius:12px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
 .team-tag{display:inline-flex;align-items:center;gap:7px;justify-self:start;font-size:.76rem;font-weight:600;color:var(--gold-deep)}
 .team-tag .ico{width:14px;height:14px}
@@ -533,11 +535,11 @@ input.file{font:inherit;font-size:.84rem;color:var(--mute);max-width:100%}
 .avail-m li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:10px;background:var(--sunk)}
 .avail-d{font-weight:600;font-size:.84rem;white-space:nowrap}
 .avail-r{display:grid;gap:4px;min-width:0}
-.avail-i{display:flex;align-items:baseline;gap:7px;min-width:0;font-size:.84rem;color:var(--ink-2)}
-.avail-i>i{width:7px;height:7px;border-radius:50%;flex:none;align-self:center;background:var(--faint)}
+.avail-i{display:flex;align-items:flex-start;gap:7px;min-width:0;font-size:.84rem;color:var(--ink-2)}
+.avail-i>i{width:7px;height:7px;border-radius:50%;flex:none;margin-top:.45em;background:var(--faint)}
 .avail-i.k-event>i{background:var(--gold)} .avail-i.k-booking>i{background:var(--good)}
-.avail-k{flex:none;font-size:.72rem;color:var(--mute)}
-.avail-i a,.avail-i>span:not(.avail-k){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avail-k{flex:none;font-size:.72rem;line-height:1.75;color:var(--mute)}
+.avail-i a,.avail-i>span:not(.avail-k){min-width:0;overflow-wrap:anywhere}
 .avail-i a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
 .avail-i a:hover{text-decoration-color:var(--gold)}
 .avail-i form{margin-left:auto;flex:none}
@@ -546,7 +548,8 @@ input.file{font:inherit;font-size:.84rem;color:var(--mute);max-width:100%}
 .avail-none{font-size:.86rem;color:var(--mute);padding:10px 12px;border-radius:10px;background:var(--sunk)}
 .avail-add{display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
 .avail-add b{font-weight:500;font-size:.9rem}
-.avail-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.avail-dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.avail-dates .in{min-width:0;width:100%}
 .avail-add .btn{justify-self:start}
 .clash{display:flex;gap:12px;margin:0 16px 16px;padding:12px 14px;border-radius:14px;background:var(--warn-wash);color:var(--ink-2);font-size:.88rem}
 .clash .sq{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--card);color:var(--warn)}

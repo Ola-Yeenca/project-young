@@ -431,8 +431,8 @@ def enquiries(request):
     detail = None
     if selected:
         steps = ENQUIRY_STEPS
-        status = "in_progress" if selected.status == "waiting" else selected.status
-        reached = steps.index(status) if status in steps else (len(steps) - 1 if status in ("lost", "closed") else 0)
+        stage = "in_progress" if selected.status == "waiting" else selected.status
+        reached = steps.index(stage) if stage in steps else (len(steps) - 1 if stage in ("lost", "closed") else 0)
         detail = {
             "kind": code,
             "e": selected,

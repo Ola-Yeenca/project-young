@@ -395,6 +395,17 @@ class EnquiryClashTests(HOYTestCase):
         self.assertIn('value="quoted"', page)
         self.assertIn('value="hold"', page)
 
+    def test_open_enquiry_keeps_the_chosen_status_tab(self):
+        e = enquiry(self.dj, self.date, status=BookingEnquiry.Status.NEW)
+        html = self.page(e)  # opened from ?status=all
+        self.assertIn('href="?status=all" class="on"', html)
+        self.assertIn('href="?status=new" class=""', html)
+
+    def test_step_bar_shows_hold_progress(self):
+        e = enquiry(self.dj, self.date)
+        steps = self.page(e).split('class="steps"')[1].split("</div></div>")[0]
+        self.assertEqual(steps.count("step done"), 4)  # new, in progress, quote sent, date on hold
+
     def test_status_can_be_set_to_hold(self):
         e = enquiry(self.dj, self.date, status=BookingEnquiry.Status.QUOTED)
         self.client.post(reverse("studio:enquiry_update", args=[f"bk-{e.pk}"]), {"status": "hold"})

@@ -49,7 +49,7 @@
           {% include "studio/_field.html" with f=form.travel_cities wide=1 %}
         </div>
         <div class="team-only">
-          <span class="team-tag">{% include "studio/_i.html" with i="eye" %}Team only — never shown on the site</span>
+          <span class="team-tag">Team only — never shown on the site</span>
           <div class="f {% if form.rider_notes.errors %}has-err{% endif %}">
             <label for="{{ form.rider_notes.id_for_label }}">{{ form.rider_notes.label }}</label>
             {{ form.rider_notes }}
@@ -70,7 +70,7 @@
     </form>
   </div>
 
-  <aside class="preview">
+  <aside class="preview{% if person %} tall{% endif %}">
     {% if person %}
     <section class="card">
       <div class="card-h"><span class="badge-ico">{% include "studio/_i.html" with i="image" %}</span><h2>Photos and video</h2><span class="tag">{{ person.media.count }}</span></div>
