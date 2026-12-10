@@ -69,7 +69,8 @@ export function Marquee() {
       last = now;
       const t = tr.current;
       if (t && t.offsetParent && !hold.current) {
-        M.x += M.dir * (0.045 + Math.min(1.4, Math.abs(M.sv) * 0.02)) * dt;
+        // px per ms: a slow, calm drift that still answers to scroll
+        M.x += M.dir * (0.028 + Math.min(0.7, Math.abs(M.sv) * 0.012)) * dt;
         if (period.current) M.x = wrap(M.x, period.current);
         t.style.transform = `translateX(${M.x}px)`;
       }
@@ -324,9 +325,7 @@ export function Lineup({ home }: { home: boolean }) {
         {home && (
           <h2 style={{ fontSize: "clamp(2rem,4cqw,2.9rem)" }}>
             Book the{" "}
-            <span className="it" style={{ color: "var(--gold)" }}>
-              people
-            </span>{" "}
+            <span className="it">people</span>{" "}
             who make the night.
           </h2>
         )}
