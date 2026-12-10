@@ -11,7 +11,7 @@ export const priceOf = (e: EventItem): number | null =>
   e.is_free ? 0 : e.price_from === null || e.price_from === "" ? null : Number(e.price_from);
 
 /** Where on the site a Buy link sits; sent as utm_content so ticket reports can tell them apart. */
-export type Placement = "hero" | "sheet" | "event-page";
+export type Placement = "hero" | "sheet" | "event-page" | "menu";
 
 /** Tags the ticket link so Fourvenues and Google Analytics can attribute sales. Keeps any utm_* already on it. */
 const withUtm = (u: URL, e: EventItem, placement?: Placement) => {
