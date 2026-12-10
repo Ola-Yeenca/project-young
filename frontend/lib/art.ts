@@ -1,17 +1,19 @@
 // Canvas art ported from the prototype: field() is the stand-in image used only when a real
 // image is missing; record() draws the vinyl, with the event poster as its base art.
 
+// Stand-in palettes: black, charcoal, bronze, gold and ivory only. [0] is the dark ground (light
+// text sits on this art); [1] and [2] are the glows. Six-digit hex: the code appends "00" for alpha.
 export const PAL = [
-  ["#7d1a1f", "#e0954f", "#f2dcb9"],
-  ["#14231f", "#c9a043", "#3f6b5a"],
-  ["#26375f", "#d9c3a0", "#9b3a2c"],
-  ["#3a2a4a", "#d08a3e", "#f2e2c6"],
-  ["#1d1b18", "#b98a3a", "#e9dcc0"],
-  ["#6f2638", "#eaa36c", "#2a1a17"],
-  ["#20304a", "#e6b85c", "#c4583a"],
-  ["#40261a", "#d6a66b", "#f1e6d2"],
-  ["#123a33", "#e5c37a", "#f0e8d8"],
-];
+  ["#14110D", "#C8A464", "#EEE8DC"],
+  ["#0F0E0C", "#8C6E3C", "#D9BC83"],
+  ["#1A1712", "#6B5330", "#C8A464"],
+  ["#0A0908", "#B08D52", "#5A4A33"],
+  ["#17140F", "#D9BC83", "#3A3127"],
+  ["#100E0B", "#9C7B45", "#E3D6BC"],
+  ["#1C1915", "#C8A464", "#4A4136"],
+  ["#0D0C0A", "#7A6140", "#CBB48A"],
+  ["#191510", "#A88A58", "#EEE8DC"],
+]
 
 export function rng(s: number) {
   let x = (s + 1) * 9301 + 49297;

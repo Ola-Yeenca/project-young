@@ -464,7 +464,7 @@ export function Hero() {
                 </svg>
               </div>
               <span className="hint" style={{ opacity: playing ? 0 : 1 }}>
-                Tap the label to play · drag the record to scratch
+                Tap the label to play<span className="hint-x"> · drag the record to scratch</span>
               </span>
             </>
           ) : (

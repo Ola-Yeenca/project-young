@@ -91,7 +91,10 @@ export function Effects() {
       if (!pk) return;
       const r = wrap.getBoundingClientRect();
       let s = PK.get(pk);
-      const tx = e.clientX - r.left + 140,
+      // Roster names are wide serif lines: keep the card clear of the hovered name, not on it.
+      const nm = item.querySelector(".nm");
+      const clear = nm ? nm.getBoundingClientRect().right - r.left + 130 : -Infinity;
+      const tx = Math.max(e.clientX - r.left + 140, clear),
         ty = e.clientY - r.top;
       if (!s) {
         s = { x: tx, y: ty, vx: 0 };

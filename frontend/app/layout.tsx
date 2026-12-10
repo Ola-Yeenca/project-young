@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Cormorant_Garamond, Geist } from "next/font/google";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { getCity, getGlobal } from "@/lib/server";
@@ -11,14 +11,19 @@ import { SheetHost } from "@/components/sheets/SheetHost";
 import { ShellSkeleton } from "@/components/skeleton";
 import "./globals.css";
 
-// Self-hosted faces keep the prototype's family names ("Geist", "Geist Mono", "Instrument Serif"),
-// so globals.css names them directly, exactly as the prototype does. The generated variables are
-// deliberately not used: they carry a size-adjusted Arial "Fallback" face (Turbopack ignores
-// adjustFontFallback: false) that would draw glyphs these fonts lack (← → ↗ ✦ ■) instead of the
-// prototype's system-ui fallback.
-const geist = Geist({ variable: "--font-geist", subsets: ["latin"], weight: ["300", "400", "500", "600", "800", "900"], adjustFontFallback: false });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], weight: ["400", "500"], adjustFontFallback: false });
-const serif = Instrument_Serif({ variable: "--font-instrument-serif", subsets: ["latin"], weight: "400", style: "italic", adjustFontFallback: false });
+// Self-hosted faces keep their family names ("Geist", "Cormorant Garamond"), so globals.css names
+// them directly, exactly as the prototype does. The generated variables are deliberately not used:
+// they carry a size-adjusted Arial "Fallback" face (Turbopack ignores adjustFontFallback: false)
+// that would draw glyphs these fonts lack (← → ↗ ✦ ■) instead of the system-ui fallback.
+// One serif for display, one sans for everything else (labels included); no monospace.
+const geist = Geist({ variable: "--font-geist", subsets: ["latin"], weight: ["400", "500"], adjustFontFallback: false });
+const display = Cormorant_Garamond({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
+  adjustFontFallback: false,
+});
 
 export const metadata: Metadata = {
   title: { default: "House of Young", template: "%s · House of Young" },
@@ -47,7 +52,7 @@ async function Site({ children }: { children: React.ReactNode }) {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${serif.variable}`}>
+    <html lang="en" className={`${geist.variable} ${display.variable}`}>
       <body>
         <div className="app">
           <Suspense fallback={<ShellSkeleton />}>
