@@ -36,6 +36,29 @@
         </div>
       </section>
       <section class="card card-b">
+        <div class="sect-h"><span class="sq soft-gold">{% include "studio/_i.html" with i="ticket" %}</span>Booking details</div>
+        <div class="fgrid">
+          {% include "studio/_field.html" with f=form.set_length %}
+          <div class="f {% if form.fee_from.errors %}has-err{% endif %}">
+            <label for="{{ form.fee_from.id_for_label }}">{{ form.fee_from.label }}{% if person %} <span class="muted">({{ person.city.currency_symbol }})</span>{% endif %}</label>
+            {{ form.fee_from }}
+            {% for e in form.fee_from.errors %}<span class="err">{{ e }}</span>{% endfor %}
+            <span class="help">{{ form.fee_from.help_text }}</span>
+          </div>
+          {% include "studio/_field.html" with f=form.tech_needs wide=1 %}
+          {% include "studio/_field.html" with f=form.travel_cities wide=1 %}
+        </div>
+        <div class="team-only">
+          <span class="team-tag">{% include "studio/_i.html" with i="eye" %}Team only — never shown on the site</span>
+          <div class="f {% if form.rider_notes.errors %}has-err{% endif %}">
+            <label for="{{ form.rider_notes.id_for_label }}">{{ form.rider_notes.label }}</label>
+            {{ form.rider_notes }}
+            {% for e in form.rider_notes.errors %}<span class="err">{{ e }}</span>{% endfor %}
+            <span class="help">Hospitality, contacts, payment terms.</span>
+          </div>
+        </div>
+      </section>
+      <section class="card card-b">
         <div class="sect-h"><span class="sq soft-gold">{% include "studio/_i.html" with i="star" %}</span>Bookings and visibility</div>
         <div class="fgrid">
           {% include "studio/_field.html" with f=form.booking_available %}{% include "studio/_field.html" with f=form.travels %}
@@ -63,6 +86,7 @@
         </div>
       </div>
     </section>
+    {% include "studio/_availability.html" with a=availability %}
     <section class="card">
       <div class="card-h"><span class="badge-ico">{% include "studio/_i.html" with i="inbox" %}</span><h2>Recent enquiries</h2></div>
       <div class="results">{% for e in recent %}<a class="result" href="{% url 'studio:enquiries' %}?status=all&open=bk-{{ e.pk }}"><span class="av">{{ e.client_name|initials }}</span><span style="flex:1;min-width:0"><b style="font-weight:500">{{ e.client_name }}</b><small class="muted" style="display:block">{{ e.event_date|date:"j M Y" }} · {{ e.event_location }}</small></span><span class="pill">{{ e.get_status_display }}</span></a>{% empty %}<p class="muted card-b">No booking enquiries yet.</p>{% endfor %}</div>

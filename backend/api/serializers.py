@@ -13,6 +13,7 @@ from apps.events.models import Event
 from apps.gallery.models import Album, AlbumItem
 from apps.radio.models import Track
 from apps.shop.models import Product
+from apps.talent import availability
 from apps.talent.models import Talent
 from apps.ticketing.client import local_enabled
 
@@ -179,9 +180,32 @@ class TalentDetailSerializer(TalentListSerializer):
     links = serializers.ListField(child=serializers.DictField())
     media = MediaSerializer(many=True)
     upcoming_events = serializers.SerializerMethodField()
+    fee = serializers.CharField(source="fee_label", allow_null=True)
+    travel_cities = serializers.SerializerMethodField()
+    unavailable = serializers.SerializerMethodField()
 
     class Meta(TalentListSerializer.Meta):
-        fields = TalentListSerializer.Meta.fields + ("bio", "previous_work", "travels", "links", "media", "upcoming_events")
+        # Public. Never add rider_notes, blocks or anything from enquiries here.
+        fields = TalentListSerializer.Meta.fields + (
+            "bio",
+            "previous_work",
+            "travels",
+            "links",
+            "media",
+            "upcoming_events",
+            "set_length",
+            "fee",
+            "tech_needs",
+            "travel_cities",
+            "unavailable",
+        )
+
+    def get_travel_cities(self, obj):
+        return obj.travel_cities_list if obj.travels else []
+
+    def get_unavailable(self, obj):
+        """Taken dates only, today to 120 days ahead: never why, or for whom."""
+        return availability.unavailable(obj)
 
     def get_upcoming_events(self, obj):
         events = Event.objects.upcoming().filter(lineup=obj).select_related("city")

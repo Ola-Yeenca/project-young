@@ -11,6 +11,8 @@ class EnquiryBase(TimeStampedModel):
         NEW = "new", "New"
         IN_PROGRESS = "in_progress", "In progress"
         WAITING = "waiting", "Waiting on client"
+        QUOTED = "quoted", "Quote sent"
+        HOLD = "hold", "Date on hold"
         WON = "won", "Confirmed / won"
         LOST = "lost", "Declined / lost"
         CLOSED = "closed", "Closed"

@@ -29,7 +29,7 @@
           <span class="l1"><b>{{ r.name }}</b><time datetime="{{ r.created|date:'c' }}">{{ r.created|ago }}</time></span>
           <span class="l2">{{ r.title }} · {{ r.snippet }}</span>
           <span class="l3">
-            <span class="pill {% if r.obj.status == 'new' %}gold{% elif r.obj.status == 'won' %}good{% elif r.obj.status == 'in_progress' %}info{% elif r.obj.status == 'spam' %}crit{% endif %}">{{ r.obj.get_status_display }}</span>
+            <span class="pill {% if r.obj.status == 'new' %}gold{% elif r.obj.status == 'won' %}good{% elif r.obj.status == 'in_progress' %}info{% elif r.obj.status == 'quoted' %}warn{% elif r.obj.status == 'hold' %}hold{% elif r.obj.status == 'spam' %}crit{% endif %}">{{ r.obj.get_status_display }}</span>
             {% if r.overdue %}<span class="pill crit">Over 24h</span>{% endif %}
             {% if r.obj.assigned_to %}<span class="pill nodot">{{ r.obj.assigned_to.get_short_name|default:r.obj.assigned_to.get_username }}</span>{% endif %}
           </span>
@@ -57,6 +57,15 @@
         {% if e.phone %}<a class="btn sm" href="tel:{{ e.phone }}">{% include "studio/_i.html" with i="phone" %}Call</a>{% endif %}
       </div>
     </div>
+    {% if detail.clash %}
+    <div class="clash" role="note">
+      <span class="sq">{% include "studio/_i.html" with i="calendar" %}</span>
+      <div>
+        <b>{{ e.talent.name }} is already taken on {{ e.event_date|date:"D j M Y" }}.</b>
+        <ul>{% for c in detail.clash %}<li>{% if c.kind == 'event' %}HOY event · <a href="{{ c.url }}">{{ c.label }}</a>{% elif c.kind == 'booking' %}Booking · <a href="{{ c.url }}">{{ c.label }}</a>{% else %}Blocked by the team{% if c.label %} · {{ c.label }}{% endif %}{% endif %}</li>{% endfor %}</ul>
+      </div>
+    </div>
+    {% endif %}
     <div class="steps">{% for s in detail.steps %}<div class="step {% if s.done %}done{% endif %}"><i></i>{{ s.label }}</div>{% endfor %}</div>
     <div class="facts">
       {% if detail.kind == 'bk' %}
