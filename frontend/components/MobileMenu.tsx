@@ -79,24 +79,16 @@ export function MobileMenu({ open, close, button }: { open: boolean; close: () =
         return;
       }
       if (e.key !== "Tab" || !panel.current || !button.current) return;
-      const els = [button.current, ...panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.offsetParent !== null);
-      const first = els[0],
-        last = els[els.length - 1],
-        at = document.activeElement as HTMLElement | null;
-      if (!at || !els.includes(at)) {
-        e.preventDefault();
-        (e.shiftKey ? last : first).focus();
-      } else if (e.shiftKey && at === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && at === last) {
-        e.preventDefault();
-        first.focus();
-      }
+      // The button sits outside the dialog in the DOM, so the cycle is driven here, not left to the browser.
+      const els = [button.current, ...panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.getClientRects().length > 0);
+      const i = els.indexOf(document.activeElement as HTMLElement),
+        n = els.length;
+      e.preventDefault();
+      els[i < 0 ? (e.shiftKey ? n - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + n) % n]?.focus();
     };
     // Widening past 860px hides the button (container query); the menu goes with it.
     const onResize = () => {
-      if (button.current && getComputedStyle(button.current).display === "none") shut.current();
+      if (button.current && button.current.getClientRects().length === 0) shut.current();
     };
     const btn = button.current,
       box = panel.current;
