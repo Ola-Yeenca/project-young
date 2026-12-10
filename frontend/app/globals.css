@@ -444,7 +444,7 @@ footer{--np:0px;border-top:1px solid var(--line);padding:36px 0 calc(var(--dock-
 .hero-img{position:relative;aspect-ratio:4/5;max-width:100%;overflow:hidden}
 .hero-img canvas,.hero-img img{width:100%;height:100%;animation:kb 12s ease-out both}
 @keyframes kb{from{transform:scale(1.18)}}
-.hero-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 30%,transparent 50%,rgba(0,0,0,.72))}
+.hero-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,9,8,.22),transparent 28%,transparent 40%,rgba(10,9,8,.6) 66%,var(--bg) 100%)}
 .hero-img .x{position:absolute;top:14px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;background:rgba(10,9,8,.55);color:var(--ink);border:1px solid rgba(238,232,220,.22);backdrop-filter:blur(8px);display:grid;place-items:center;transition:transform .4s var(--ease)}
 .hero-img .x:hover{transform:rotate(90deg)}
 .hero-img .ov{position:absolute;left:20px;right:20px;bottom:20px;z-index:2;color:var(--ink);display:grid;gap:8px}
@@ -621,6 +621,14 @@ footer{--np:0px;border-top:1px solid var(--line);padding:36px 0 calc(var(--dock-
 .ck input:checked{background:transparent;border-color:var(--gold)}
 .ck input:checked::after{content:"";width:8px;height:4px;border:solid var(--gold-deep);border-width:0 0 1.5px 1.5px;transform:translateY(-1px) rotate(-45deg)}
 .ck a{text-decoration:underline;text-underline-offset:2px}
+/* a sentence beside a checkbox reads as body copy, not as a tracked caps field label */
+label.ck{font-family:var(--sans);font-size:.9rem;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink-2)}
+.ck input{margin-top:.3em}
+/* empty calendar: one quiet serif line and a way to hear first */
+.nodates{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 24px;padding:34px 14px}
+.nodates p{font-family:var(--serif);font-size:clamp(1.5rem,3.2cqw,2.1rem);line-height:1.15;color:var(--ink)}
+.nodates a{font-size:.84rem;color:var(--ink-2);border-bottom:1px solid var(--gold);padding-bottom:3px;transition:color .2s}
+.nodates a:hover{color:var(--gold-deep)}
 .err{font-family:var(--sans);font-size:.78rem;font-weight:400;letter-spacing:.01em;text-transform:none;color:var(--err)}
 .fail{padding:14px 16px;border-radius:12px;border:1px solid var(--line-2);font-size:.88rem;color:var(--ink-2)}
 .sk{background:var(--bg-2);border-radius:8px;animation:skp 1.4s ease-in-out infinite}

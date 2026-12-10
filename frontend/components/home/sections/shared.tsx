@@ -2,6 +2,7 @@
 
 // Markup shared by Home and the pages: the prototype's row(), hd, strip() frames and countUp().
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { useSite } from "../../site";
 import { Img, peekOf } from "../../ui";
@@ -68,9 +69,12 @@ export function Row({ e, i, k, past }: { e: EventItem; i: number; k: number; pas
 /** Shown inside an .idx when a city has no dates. */
 export function NoDates() {
   return (
-    <p className="mono" style={{ padding: "22px 14px" }}>
-      New dates soon
-    </p>
+    <div className="nodates">
+      <p>
+        New dates are <span className="it">on the way.</span>
+      </p>
+      <Link href="/#join">Hear about them first →</Link>
+    </div>
   );
 }
 
