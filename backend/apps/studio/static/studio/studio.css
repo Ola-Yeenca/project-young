@@ -197,6 +197,9 @@ form{margin:0}
 
 /* rich table */
 .tbl{width:100%;border-collapse:separate;border-spacing:0}
+/* Overview "Coming up": on a narrow card drop the price column and let names wrap, so nothing scrolls sideways */
+.tbl-wrap.coming{container-type:inline-size}
+@container (max-width:680px){.tbl-wrap.coming th:nth-child(3),.tbl-wrap.coming td:nth-child(3){display:none}.tbl-wrap.coming .item{max-width:200px}.tbl-wrap.coming td:first-child{width:auto}.tbl-wrap.coming .item b{white-space:normal}}
 .tbl th{font-size:.84rem;font-weight:400;color:var(--mute);text-align:left;padding:12px 10px}
 .tbl th:first-child{padding-left:18px}
 .tbl td{padding:8px 10px;vertical-align:middle;white-space:nowrap}
