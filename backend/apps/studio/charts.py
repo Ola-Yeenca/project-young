@@ -1,4 +1,4 @@
-"""Server-rendered chart geometry for the Studio overview.
+"""Server-rendered chart geometry for the Studio overview and Tickets.
 
 Follows the dataviz guidance: one dot per enquiry in a unit chart, two validated
 series colours, a legend plus a table view so colour is never the only channel.
@@ -9,6 +9,45 @@ def bars(rows, value_key="value", max_width=100):
     """Horizontal single-series bars as percentages of the largest value."""
     top = max((r[value_key] for r in rows), default=0) or 1
     return [{**r, "pct": round(r[value_key] / top * max_width, 1)} for r in rows]
+
+
+def _plural(n, word):
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
+def day_bars(days, step=10, height=100):
+    """Two series per day on one shared scale: views as the wide bar, Buy clicks as a narrow bar in front.
+
+    days: [{"date", "views", "buy_clicks"}]. The SVG stretches to the card's width, so x labels are
+    HTML placed by percentage and stay readable at any size. A quiet month draws just the baseline.
+    """
+    top = max((max(d["views"], d["buy_clicks"]) for d in days), default=0)
+
+    def bar(value):
+        return max(value / top * height, 1.5) if value and top else 0
+
+    cols = []
+    for i, d in enumerate(days):
+        x = i * step
+        views, clicks = bar(d["views"]), bar(d["buy_clicks"])
+        cols.append(
+            {
+                **d,
+                "x": x,
+                "vx": x + 1,
+                "vw": step - 2,
+                "vy": height - views,
+                "vh": views,
+                "kx": x + step * 0.3,
+                "kw": step * 0.4,
+                "ky": height - clicks,
+                "kh": clicks,
+                "label": d["date"].strftime("%d %b") if d["date"].weekday() == 0 and 1 <= i <= len(days) - 3 else "",
+                "pct": round((x + step / 2) / (len(days) * step) * 100, 2),
+                "tip": f"{d['date']:%a %d %b}: {_plural(d['views'], 'view')}, {_plural(d['buy_clicks'], 'Buy click')}",
+            }
+        )
+    return {"width": len(days) * step, "height": height, "step": step, "cols": cols, "top": top}
 
 
 def dot_matrix(days, min_rows=6, step=12, r=3.4, pad_bottom=22):

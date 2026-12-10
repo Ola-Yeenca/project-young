@@ -18,6 +18,7 @@ from apps.gallery.models import Album, AlbumItem, PhotoHit
 from apps.gallery.stamp import stamped
 from apps.gallery.stats import record
 from apps.radio.models import Track
+from apps.sales import stats as sales
 from apps.shop.models import Product, ProductPrice
 from apps.talent.models import Talent
 
@@ -213,6 +214,27 @@ class PhotoView(generics.GenericAPIView):
         record(item, PhotoHit.Kind.VIEW, request, str(request.data.get("device", "")))
         item.refresh_from_db(fields=("views", "downloads"))
         return Response({"views": item.views, "downloads": item.downloads})
+
+
+class EventCount(generics.GenericAPIView):
+    """Count one view or Buy click for a public event. The body is never read: sendBeacon sends text/plain."""
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "eventstats"
+    field = ""
+
+    def post(self, request, slug):
+        event = get_object_or_404(Event.objects.published().select_related("city"), slug=slug)
+        sales.count(event, self.field)
+        return Response(status=204)
+
+
+class EventSeen(EventCount):
+    field = "views"
+
+
+class EventBuy(EventCount):
+    field = "buy_clicks"
 
 
 class PhotoDownload(generics.GenericAPIView):

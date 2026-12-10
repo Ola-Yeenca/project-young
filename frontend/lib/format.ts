@@ -10,8 +10,18 @@ export const money = (cur: string, p: number) => (p === 0 ? "Free" : cur + Math.
 export const priceOf = (e: EventItem): number | null =>
   e.is_free ? 0 : e.price_from === null || e.price_from === "" ? null : Number(e.price_from);
 
+/** Where on the site a Buy link sits; sent as utm_content so ticket reports can tell them apart. */
+export type Placement = "hero" | "sheet" | "event-page";
+
+/** Tags the ticket link so Fourvenues and Google Analytics can attribute sales. Keeps any utm_* already on it. */
+const withUtm = (u: URL, e: EventItem, placement?: Placement) => {
+  const tags = { utm_source: "houseofyoung", utm_medium: "website", utm_campaign: e.slug, utm_content: placement };
+  for (const [key, value] of Object.entries(tags)) if (value && !u.searchParams.has(key)) u.searchParams.set(key, value);
+  return u.href;
+};
+
 /** Default to a configured external ticket page; retained simulation requires explicit mode. */
-export const purchaseUrl = (e: EventItem): string => {
+export const purchaseUrl = (e: EventItem, placement?: Placement): string => {
   if (e.ticketing_mode === "simulation") return e.checkout_url?.startsWith("/tickets/") ? e.checkout_url : "";
   if (!e.ticket_url) return "";
   try {
@@ -22,7 +32,7 @@ export const purchaseUrl = (e: EventItem): string => {
     );
     const reserved = /(^|\.)(localhost|localdomain|local|internal|lan|test|invalid|example)$/.test(host)
       || /(^|\.)example\.(com|org|net|test)$/.test(host);
-    return u.protocol === "https:" && !u.username && !u.password && publicHost && !reserved ? u.href : "";
+    return u.protocol === "https:" && !u.username && !u.password && publicHost && !reserved ? withUtm(u, e, placement) : "";
   } catch {
     return "";
   }

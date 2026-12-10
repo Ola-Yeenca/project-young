@@ -7,6 +7,7 @@ import { Fragment, useEffect, useState } from "react";
 import { get } from "@/lib/api";
 import { kindLabel, money, priceOf, purchaseUrl, seedOf, soldOf } from "@/lib/format";
 import { asksAfterBuying } from "@/lib/taste";
+import { trackBuy, trackView } from "@/lib/track";
 import type { EventItem } from "@/lib/types";
 import { Img } from "../ui";
 import { useSite } from "../site";
@@ -54,10 +55,12 @@ export function EventSheet({ slug, taste = false }: { slug: string; taste?: bool
 }
 
 function EventCard({ e, past, taste, openTalent }: { e: EventItem; past: boolean; taste: boolean; openTalent: (slug: string) => void }) {
-  const { bundles } = useSite();
+  const { bundles, sheet } = useSite();
   const [asking, setAsking] = useState(taste);
+  // Also the event page: a direct load of /events/:slug opens this sheet without pushing history.
+  useEffect(() => trackView(e.slug), [e.slug]);
   if (asking) return <TasteStep e={e} done={() => setAsking(false)} />;
-  const checkout = purchaseUrl(e);
+  const checkout = purchaseUrl(e, sheet?.pushed === false ? "event-page" : "sheet");
   const simulation = e.ticketing_mode === "simulation";
   const sold = soldOf(e) >= 100;
   const price = priceOf(e);
@@ -95,7 +98,10 @@ function EventCard({ e, past, taste, openTalent }: { e: EventItem; past: boolean
                 target={simulation ? undefined : "_blank"}
                 rel="noopener"
                 // Switch after the click, so the link is still in the page when the browser follows it.
-                onClick={() => asksAfterBuying(e) && setTimeout(() => setAsking(true))}
+                onClick={() => {
+                  trackBuy(e.slug);
+                  if (asksAfterBuying(e)) setTimeout(() => setAsking(true));
+                }}
               >
                 {simulation ? "Get tickets · Nocheva" : sold ? "Join the waitlist" : price === null ? "Buy tickets" : `Buy tickets · ${money(e.currency_symbol, price)}`} <span className="ar">→</span>
               </a>

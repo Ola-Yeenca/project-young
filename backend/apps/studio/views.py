@@ -5,7 +5,6 @@ from zoneinfo import ZoneInfo, available_timezones
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -26,6 +25,7 @@ from apps.enquiries.models import BookingEnquiry, ContactEnquiry, EnquiryBase
 from apps.events.models import Event
 from apps.gallery.models import Album, AlbumItem, PhotoHit
 from apps.radio.models import Track
+from apps.sales import stats as sales_stats
 from apps.shop.models import Product
 from apps.talent.models import Talent, TalentMedia
 
@@ -164,10 +164,26 @@ def _daily_enquiries(request, days=28):
 
 
 def _delta(now_value, before_value):
+    """Change against the period before. Flat changes read as words, with no arrow."""
     if before_value == 0:
-        return {"dir": "up" if now_value else "flat", "text": f"+{now_value}" if now_value else "0"}
+        return {"dir": "up", "text": f"+{now_value}"} if now_value else {"dir": "flat", "text": "No change"}
     pct = round((now_value - before_value) / before_value * 100)
-    return {"dir": "up" if pct > 0 else "down" if pct < 0 else "flat", "text": f"{pct:+d}%"}
+    if pct == 0:
+        return {"dir": "flat", "text": "No change"}
+    return {"dir": "up" if pct > 0 else "down", "text": f"{pct:+d}%"}
+
+
+def _plural(n, word, plural=None):
+    return f"{n} {word if n == 1 else plural or word + 's'}"
+
+
+def _ticket_rows(request, upcoming, now, limit=4):
+    """The next few events with their views and Buy clicks over the last 30 days, for the Overview."""
+    if not request.user.has_perm("sales.view_eventday"):
+        return None
+    events = list(upcoming[:limit])
+    totals = sales_stats.event_totals(events, days=30)
+    return [{"e": e, "when": _when(e, now), **totals[e.pk]} for e in events]
 
 
 def _when(e, now):
@@ -207,6 +223,10 @@ def overview(request):
     won_now = bk.filter(status="won", updated_at__gte=now - timedelta(days=90)).count()
     won_before = bk.filter(status="won", updated_at__gte=now - timedelta(days=180), updated_at__lt=now - timedelta(days=90)).count()
     published_30 = next30.exclude(status="draft").count()
+    drafts_30 = drafts_soon.count()
+    lineup = [f"{published_30} live"] if published_30 else []
+    if drafts_30:
+        lineup.append(_plural(drafts_30, "draft"))
 
     kpis = [
         {
@@ -222,11 +242,11 @@ def overview(request):
             "label": "Next 30 days",
             "icon": "calendar",
             "sq": "ink",
-            "value": next30.count() + drafts_soon.count(),
-            "unit": "events",
+            "value": published_30 + drafts_30,
+            "unit": "event" if published_30 + drafts_30 == 1 else "events",
             "url": reverse("studio:events"),
             "progress": round(published_30 / max(published_30 + drafts_soon.count(), 1) * 100),
-            "note": f"{published_30} live · {drafts_soon.count()} draft",
+            "note": " · ".join(lineup) or "Nothing booked yet",
         },
         {
             "label": "Tickets sold",
@@ -236,7 +256,7 @@ def overview(request):
             "url": reverse("studio:events"),
             "progress": avg_sold or 0,
             "progress_class": "gold",
-            "note": f"average across {len(sold)} events" if sold else "Add % sold to events",
+            "note": f"average across {_plural(len(sold), 'event')}" if sold else "Add % sold to events",
         },
         {
             "label": "Bookings won",
@@ -344,7 +364,7 @@ def overview(request):
         "this_week": this_week,
         "last_week": last_week,
         "demand": charts.bars(list(demand)),
-        "activity": LogEntry.objects.select_related("user", "content_type").order_by("-action_time")[:6],
+        "tickets": _ticket_rows(request, upcoming, now),
         "now": now,
     }
     return render(request, "studio/overview.html", ctx)
@@ -490,9 +510,14 @@ def event_edit(request, pk=None):
     form = EventForm(request.POST or None, request.FILES or None, instance=event, initial=initial)
     if request.method == "POST":
         if request.POST.get("action") == "delete" and event and request.user.has_perm("events.delete_event"):
-            log(request, event, DELETED, "deleted in Studio")
             title = event.title
-            event.delete()
+            try:
+                with transaction.atomic():
+                    log(request, event, DELETED, "deleted in Studio")
+                    event.delete()
+            except ProtectedError:
+                messages.error(request, f"{title} has ticket data, so it can't be deleted. Move it to drafts instead.")
+                return redirect("studio:event_edit", pk=event.pk)
             messages.success(request, f"Deleted {title}.")
             return redirect("studio:events")
         if form.is_valid():
@@ -620,7 +645,12 @@ def talent_toggle(request, pk, field):
     setattr(person, attr, not getattr(person, attr))
     person.save(update_fields=[attr, "updated_at"])
     log(request, person, CHANGED, f"{attr} set to {getattr(person, attr)}")
-    return redirect(request.POST.get("back") or "studio:talent")
+    if attr == "is_published":
+        messages.success(request, f"{person.name} is {'on the site' if person.is_published else 'hidden from the site'}.")
+    back = request.POST.get("back") or reverse("studio:talent")
+    if not url_has_allowed_host_and_scheme(back, allowed_hosts={request.get_host()}):
+        back = reverse("studio:talent")
+    return redirect(back)
 
 
 def _add_media(model, owner, data, start, **defaults):

@@ -10,6 +10,7 @@ import { mediaSrc } from "@/lib/api";
 import { loadImage, record } from "@/lib/art";
 import { AUTO, RM, money, pad, priceOf, purchaseUrl, seedOf, soldOf } from "@/lib/format";
 import { asksAfterBuying } from "@/lib/taste";
+import { trackBuy, trackView } from "@/lib/track";
 import type { EventItem } from "@/lib/types";
 import { useSite } from "../site";
 import { Words } from "../ui";
@@ -111,6 +112,14 @@ export function Hero() {
   useEffect(() => {
     bpmRef.current = bpm;
   }, [bpm]);
+
+  // A view once the record has stayed on the platter a moment, so auto-rotation flicker doesn't count.
+  const onRecord = e?.slug;
+  useEffect(() => {
+    if (!onRecord) return;
+    const t = setTimeout(() => trackView(onRecord), 1500);
+    return () => clearTimeout(t);
+  }, [onRecord]);
 
   const step = (d: number) => {
     if (!n) return;
@@ -486,10 +495,13 @@ export function Hero() {
               {!e.is_cancelled && purchaseUrl(e) && (
                 <a
                   className="btn ink mag"
-                  href={purchaseUrl(e)}
+                  href={purchaseUrl(e, "hero")}
                   target={e.ticketing_mode === "simulation" ? undefined : "_blank"}
                   rel="noopener"
-                  onClick={() => asksAfterBuying(e) && setTimeout(() => openSheet("event", e.slug, { taste: true }))}
+                  onClick={() => {
+                    trackBuy(e.slug);
+                    if (asksAfterBuying(e)) setTimeout(() => openSheet("event", e.slug, { taste: true }));
+                  }}
                 >
                   {e.ticketing_mode === "simulation" ? (
                     <>Get tickets · Nocheva <span className="ar">→</span></>

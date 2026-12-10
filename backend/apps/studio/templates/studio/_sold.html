@@ -1,0 +1,3 @@
+{% if e.sold_out %}<div class="qty"><span><b>100%</b><small>sold out</small></span><span class="progress"><i class="done" style="width:100%"></i></span></div>
+{% elif e.sold_percent is not None %}<div class="qty"><span><b>{{ e.sold_percent }}%</b><small>sold</small></span><span class="progress"><i style="width:{{ e.sold_percent }}%"></i></span></div>
+{% else %}<span class="muted" title="Set % sold on the event, or wait for Fourvenues">—</span>{% endif %}

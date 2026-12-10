@@ -82,6 +82,7 @@ INSTALLED_APPS = [
     "apps.studio",
     "apps.ticketing",
     "apps.crowd",
+    "apps.sales",
 ]
 
 MIDDLEWARE = [
@@ -232,6 +233,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "enquiries": env("HOY_ENQUIRY_RATE", "10/hour"),
         "photos": env("HOY_PHOTO_RATE", "240/hour"),
+        # Event views and Buy clicks from the public site, per visitor address.
+        "eventstats": env("HOY_EVENTSTAT_RATE", "600/hour"),
         # Per visitor address, and a whole venue can answer at once from one Wi-Fi or carrier address.
         "crowd": env("HOY_CROWD_RATE", "3000/hour"),
     },

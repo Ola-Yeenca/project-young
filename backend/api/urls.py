@@ -20,6 +20,8 @@ urlpatterns = [
     path("enquiries/booking/", views.BookingEnquiryCreate.as_view(), name="booking-enquiry"),
     path("enquiries/contact/", views.ContactEnquiryCreate.as_view(), name="contact-enquiry"),
     path("community/", views.CommunityJoin.as_view(), name="community-join"),
+    path("events/<slug:slug>/seen/", views.EventSeen.as_view(), name="event-seen"),
+    path("events/<slug:slug>/buy/", views.EventBuy.as_view(), name="event-buy"),
     path("photos/<int:pk>/view/", views.PhotoView.as_view(), name="photo-view"),
     path("photos/<int:pk>/download/", views.PhotoDownload.as_view(), name="photo-download"),
 ]

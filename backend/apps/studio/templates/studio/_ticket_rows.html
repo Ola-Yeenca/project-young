@@ -1,0 +1,14 @@
+<div class="tbl-wrap"><table class="tbl tk-tbl">
+  <thead><tr><th>Event</th><th>When</th><th>Views</th><th>Buy clicks</th><th>Click rate</th><th>Sold</th></tr></thead>
+  <tbody>{% for r in rows %}{% with e=r.e %}<tr>
+    <td><a class="item" href="{% url 'studio:ticket_event' e.pk %}">
+      {% if e.poster %}<img class="thumb" src="{{ e.poster.url }}" alt="" loading="lazy">{% else %}<span class="thumb ph">{% include "studio/_i.html" with i="image" %}</span>{% endif %}
+      <span style="min-width:0"><b>{{ e.title }}</b><small>{{ e.city }} · {{ e.venue.name }}</small></span></a></td>
+    <td class="due"><b>{{ e.local_starts_at|date:"D d M, H:i" }}</b>
+      {% if e.status == 'draft' %}<small class="late">Draft · not on the site</small>{% elif e.status == 'cancelled' %}<small class="late">Cancelled</small>{% else %}<small>{{ r.when.rel }}</small>{% endif %}</td>
+    <td><span class="stat"><b>{{ r.views }}</b><small>view{{ r.views|pluralize }}</small></span></td>
+    <td><span class="stat"><b>{{ r.buy_clicks }}</b><small>Buy click{{ r.buy_clicks|pluralize }}</small></span></td>
+    <td><span class="stat">{% if r.rate is None %}<b class="muted">—</b>{% else %}<b>{{ r.rate }}%</b>{% endif %}<small>click rate</small></span></td>
+    <td>{% include "studio/_sold.html" %}</td>
+  </tr>{% endwith %}{% endfor %}</tbody>
+</table></div>

@@ -22,6 +22,7 @@
       {% if p.open_count %}<a class="pill info" href="{% url 'studio:enquiries' %}?q={{ p.name|urlencode }}">{{ p.open_count }} open enquir{{ p.open_count|pluralize:"y,ies" }}</a>{% endif %}
       {% if p.event_count %}<span class="pill nodot">{{ p.event_count }} upcoming</span>{% endif %}
       <span class="grow"></span>
+      {% if perms.talent.change_talent %}<form method="post" action="{% url 'studio:talent_toggle' p.pk 'published' %}">{% csrf_token %}<input type="hidden" name="back" value="{{ request.get_full_path }}"><button class="btn sm" title="{% if p.is_published %}Take {{ p.name }} off the website{% else %}Put {{ p.name }} on the website{% endif %}">{% include "studio/_i.html" with i="eye" %}<span>{% if p.is_published %}Hide{% else %}Show{% endif %}</span></button></form>{% endif %}
       <form method="post" action="{% url 'studio:talent_toggle' p.pk 'featured' %}">{% csrf_token %}<input type="hidden" name="back" value="{{ request.get_full_path }}"><button class="star {% if p.is_featured %}on{% endif %}" title="{% if p.is_featured %}On the homepage line-up{% else %}Feature on the homepage{% endif %}" aria-pressed="{{ p.is_featured|yesno:'true,false' }}">{% include "studio/_i.html" with i="star" %}</button></form>
     </div>
   </article>

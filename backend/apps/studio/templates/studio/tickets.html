@@ -1,0 +1,26 @@
+{% extends "studio/base.html" %}{% load studio %}
+{% block title %}Tickets{% endblock %}
+{% block icon %}{% include "studio/_i.html" with i="ticket" %}{% endblock %}
+{% block heading %}Tickets{% endblock %}
+{% block sub %}Who saw each night on the site, and who clicked Buy{% endblock %}
+{% block content %}
+<div class="note" role="note">
+  <span class="sq soft-gold">{% include "studio/_i.html" with i="ticket" %}</span>
+  <p><b>Fourvenues sales aren't connected yet.</b> Views and Buy clicks are being counted now; tickets sold and buyer lists will appear here once Fourvenues gives us an API key.</p>
+</div>
+
+{% if upcoming or past %}
+<section class="card">
+  <div class="card-h"><span class="badge-ico">{% include "studio/_i.html" with i="calendar" %}</span><h2>Coming up</h2><span class="tag">{{ upcoming|length }} event{{ upcoming|length|pluralize }}</span></div>
+  {% if upcoming %}{% include "studio/_ticket_rows.html" with rows=upcoming %}
+  {% else %}<div class="empty">{% include "studio/_i.html" with i="calendar" %}<b>Nothing coming up</b><span>The next night you add shows up here as soon as it's on the site.</span></div>{% endif %}
+</section>
+<section class="card">
+  <div class="card-h"><span class="badge-ico">{% include "studio/_i.html" with i="clock" %}</span><h2>Last 60 days</h2><span class="tag">{{ past|length }} event{{ past|length|pluralize }}</span></div>
+  {% if past %}{% include "studio/_ticket_rows.html" with rows=past %}
+  {% else %}<div class="empty">{% include "studio/_i.html" with i="clock" %}<b>No past nights yet</b><span>Events from the last 60 days stay here with their numbers.</span></div>{% endif %}
+</section>
+{% else %}
+<section class="card empty">{% include "studio/_i.html" with i="ticket" %}<b>No events to count yet</b><span>Once an event is on the site, its views and Buy clicks show up here.</span>{% if perms.events.add_event %}<a class="btn pri" href="{% url 'studio:event_new' %}">New event</a>{% endif %}</section>
+{% endif %}
+{% endblock %}

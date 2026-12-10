@@ -135,6 +135,7 @@ Optional:
   and `0`.
 - `DJANGO_TIME_ZONE`: default `Europe/Madrid`.
 - `HOY_ENQUIRY_RATE` and `HOY_PHOTO_RATE`: defaults `10/hour` and `240/hour`.
+- `HOY_EVENTSTAT_RATE`: event views and Buy clicks per visitor, default `600/hour`.
 - `DJANGO_LOG_LEVEL`: default `INFO`.
 - `WEB_CONCURRENCY`: Gunicorn workers, default 3.
 - `DJANGO_CSRF_TRUSTED_ORIGINS`: only needed for extra origins. Every allowed
