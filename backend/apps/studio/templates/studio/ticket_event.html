@@ -36,14 +36,14 @@
   <div class="kpi static">
     <div class="h"><span class="sq soft-gold">{% include "studio/_i.html" with i="arrow-ur" %}</span>Click rate</div>
     <div class="v">
-      <div class="big">{% if total.rate is None %}—{% else %}{{ total.rate }}<small>%</small>{% endif %}</div>
+      <div class="big">{% if total.rate is None %}—{% else %}{{ total.rate }}%{% endif %}</div>
       <div class="foot">{% if total.rate is not None %}<span class="progress"><i class="gold" style="width:{{ total.rate }}%"></i></span>{% endif %}<span>{% if total.rate is None %}No views yet{% else %}Buy clicks per view{% endif %}</span></div>
     </div>
   </div>
   <div class="kpi static">
     <div class="h"><span class="sq green">{% include "studio/_i.html" with i="check" %}</span>Sold</div>
     <div class="v">
-      <div class="big">{% if event.sold_out %}100<small>%</small>{% elif event.sold_percent is not None %}{{ event.sold_percent }}<small>%</small>{% else %}—{% endif %}</div>
+      <div class="big">{% if event.sold_out %}100%{% elif event.sold_percent is not None %}{{ event.sold_percent }}%{% else %}—{% endif %}</div>
       <div class="foot">
         {% if event.sold_out or event.sold_percent is not None %}<span class="progress"><i class="{% if event.sold_out %}done{% endif %}" style="width:{% if event.sold_out %}100{% else %}{{ event.sold_percent }}{% endif %}%"></i></span><span>{% if event.sold_out %}sold out{% else %}set on the event{% endif %}</span>
         {% else %}<span>Waiting for Fourvenues</span>{% endif %}
