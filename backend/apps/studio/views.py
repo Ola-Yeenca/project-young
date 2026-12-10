@@ -64,7 +64,7 @@ OPEN_STATUSES = [
 ]
 # The bar on an enquiry. "Waiting on client" can happen at any point, so it shows as in progress.
 ENQUIRY_STEPS = ["new", "in_progress", "quoted", "hold", "won"]
-AVAILABILITY_DAYS = 90
+AVAILABILITY_DAYS = availability.WINDOW_DAYS
 FORM_ERRORS = "Some fields need fixing. They're marked on the form."
 
 
@@ -478,7 +478,7 @@ def _reason_row(reason):
 
 
 def _availability_panel(person):
-    """Taken days for the next 90 days, grouped by month. Runs of days with the same reasons share a row."""
+    """Taken days in the same window the site shows, grouped by month. Runs of days with the same reasons share a row."""
     today = availability.home_today(person)
     rows = []
     for day, reasons in availability.taken_dates(person, today, AVAILABILITY_DAYS).items():

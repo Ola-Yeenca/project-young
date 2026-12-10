@@ -24,7 +24,7 @@
       </ul>
     </div>
     {% empty %}
-    <p class="avail-none">Free for the next 90 days.</p>
+    <p class="avail-none">Free to {{ a.until|date:"j M" }}.</p>
     {% endfor %}
     <form class="avail-add" method="post" action="{% url 'studio:talent_block_add' person.pk %}">{% csrf_token %}
       <b>Block dates</b>

@@ -305,7 +305,9 @@ class StudioAvailabilityTests(HOYTestCase):
         hold = enquiry(self.dj, self.day(5), client_name="Bola")
         block = TalentBlock.objects.create(talent=self.dj, start=self.day(8), end=self.day(10), note="Holiday")
         enquiry(self.dj, self.day(6), status=BookingEnquiry.Status.LOST, client_name="Lost Client")
-        TalentBlock.objects.create(talent=self.dj, start=self.day(95), end=self.day(95), note="Too far")
+        # Past the window the site shows: the panel stops at the same place.
+        TalentBlock.objects.create(talent=self.dj, start=self.day(130), end=self.day(130), note="Too far")
+        TalentBlock.objects.create(talent=self.dj, start=self.day(100), end=self.day(100), note="Shown on the site")
 
         page = self.client.get(self.edit_url).content.decode()
         html = page[page.index('id="availability"') : page.index("Block these dates")]
@@ -317,6 +319,7 @@ class StudioAvailabilityTests(HOYTestCase):
         self.assertIn(reverse("studio:talent_block_delete", args=[self.dj.pk, block.pk]), html)
         self.assertNotIn("Lost Client", html)
         self.assertNotIn("Too far", html)
+        self.assertIn("Shown on the site", html)
         # One row for the three blocked days.
         self.assertEqual(html.count(reverse("studio:talent_block_delete", args=[self.dj.pk, block.pk])), 1)
 

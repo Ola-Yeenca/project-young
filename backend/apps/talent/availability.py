@@ -78,6 +78,11 @@ def home_today(talent):
     return timezone.localdate(timezone=ZoneInfo(talent.city.timezone))
 
 
-def unavailable(talent, days=121):
+# How far ahead the site shows taken dates. Studio's panel uses the same window, so the team can see
+# (and remove) everything the site marks as booked.
+WINDOW_DAYS = 121
+
+
+def unavailable(talent, days=WINDOW_DAYS):
     """Public: taken dates from today for ``days`` days, as ISO strings. Nothing else."""
     return [day.isoformat() for day in taken_dates(talent, home_today(talent), days)]
