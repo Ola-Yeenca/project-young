@@ -645,7 +645,12 @@ def talent_toggle(request, pk, field):
     setattr(person, attr, not getattr(person, attr))
     person.save(update_fields=[attr, "updated_at"])
     log(request, person, CHANGED, f"{attr} set to {getattr(person, attr)}")
-    return redirect(request.POST.get("back") or "studio:talent")
+    if attr == "is_published":
+        messages.success(request, f"{person.name} is {'on the site' if person.is_published else 'hidden from the site'}.")
+    back = request.POST.get("back") or reverse("studio:talent")
+    if not url_has_allowed_host_and_scheme(back, allowed_hosts={request.get_host()}):
+        back = reverse("studio:talent")
+    return redirect(back)
 
 
 def _add_media(model, owner, data, start, **defaults):

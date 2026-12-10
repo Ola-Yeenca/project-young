@@ -37,6 +37,18 @@ class StudioTicketsTests(HOYTestCase):
         self.client.force_login(intern)
         self.assertEqual(self.client.get(reverse("studio:tickets")).status_code, 200)
 
+    def test_hoy_team_group_can_open_tickets(self):
+        from django.contrib.auth.models import Group
+
+        from apps.core.roles import TEAM_GROUP, sync_team_group
+
+        sync_team_group()
+        member = User.objects.create_user("crew", password="a-long-password-1", is_staff=True)
+        member.groups.add(Group.objects.get(name=TEAM_GROUP))
+        self.client.force_login(member)
+        self.assertEqual(self.client.get(reverse("studio:tickets")).status_code, 200)
+        self.assertContains(self.client.get(reverse("studio:overview")), reverse("studio:tickets"))
+
     def test_list_shows_upcoming_then_recent_past_with_numbers(self):
         self.client.force_login(self.boss)
         r = self.client.get(reverse("studio:tickets"))
@@ -91,11 +103,12 @@ class StudioTicketsTests(HOYTestCase):
         self.assertContains(r, reverse("studio:ticket_event", args=[self.night.pk]))
         self.assertNotContains(self.client.get(reverse("studio:event_new")), "View tickets")
 
-    def test_event_with_counts_is_not_deleted(self):
+    def test_deleting_an_event_removes_its_counts(self):
         self.client.force_login(self.boss)
         r = self.client.post(reverse("studio:event_edit", args=[self.night.pk]), {"action": "delete"}, follow=True)
-        self.assertContains(r, "can&#x27;t be deleted")
-        self.assertTrue(Event.objects.filter(pk=self.night.pk).exists())
+        self.assertContains(r, "Deleted Afrobeats Night.")
+        self.assertFalse(Event.objects.filter(pk=self.night.pk).exists())
+        self.assertFalse(EventDay.objects.filter(event_id=self.night.pk).exists())
 
     def test_chart_has_thirty_days_and_monday_labels(self):
         from apps.studio import charts

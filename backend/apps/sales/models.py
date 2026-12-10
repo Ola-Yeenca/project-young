@@ -9,7 +9,7 @@ class EventDay(models.Model):
     Counts only: no address, device id or cookie value is kept.
     """
 
-    event = models.ForeignKey(Event, on_delete=models.PROTECT, related_name="days")
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="days")
     day = models.DateField()
     views = models.PositiveIntegerField(default=0)
     buy_clicks = models.PositiveIntegerField(default=0)

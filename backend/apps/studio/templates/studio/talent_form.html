@@ -3,6 +3,7 @@
 {% block icon %}{% include "studio/_i.html" with i="mic" %}{% endblock %}
 {% block heading %}{% if person %}{{ person.name }}{% else %}Add talent{% endif %}{% endblock %}
 {% block sub %}<a href="{% url 'studio:talent' %}">Talent</a> / {% if person %}Profile{% else %}New{% endif %}{% endblock %}
+{% block action %}{% if person and perms.talent.change_talent %}<form method="post" action="{% url 'studio:talent_toggle' person.pk 'published' %}">{% csrf_token %}<input type="hidden" name="back" value="{{ request.get_full_path }}"><button class="btn{% if not person.is_published %} pri{% endif %}" title="Saves only this switch; save other edits first">{% include "studio/_i.html" with i="eye" %}<span>{% if person.is_published %}Hide from site{% else %}Show on site{% endif %}</span></button></form>{% endif %}{% endblock %}
 {% block filters %}{% endblock %}
 {% block content %}
 <div class="editor">

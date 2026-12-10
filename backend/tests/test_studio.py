@@ -169,6 +169,24 @@ class StudioActionTests(HOYTestCase):
         e.refresh_from_db()
         self.assertTrue(e.is_featured)
 
+    def test_talent_hide_and_show_button(self):
+        person = f.talent(self.los, is_published=True)
+        self.assertContains(self.client.get(reverse("studio:talent")), ">Hide<")
+        url = reverse("studio:talent_toggle", args=[person.pk, "published"])
+        r = self.client.post(url, {"back": "/studio/talent/?group=DJs"})
+        self.assertRedirects(r, "/studio/talent/?group=DJs", fetch_redirect_response=False)
+        person.refresh_from_db()
+        self.assertFalse(person.is_published)
+        self.assertContains(self.client.get(reverse("studio:talent_edit", args=[person.pk])), "Show on site")
+        self.client.post(url)
+        person.refresh_from_db()
+        self.assertTrue(person.is_published)
+
+    def test_talent_toggle_ignores_offsite_back_link(self):
+        person = f.talent(self.los)
+        r = self.client.post(reverse("studio:talent_toggle", args=[person.pk, "featured"]), {"back": "https://evil.example/"})
+        self.assertRedirects(r, reverse("studio:talent"), fetch_redirect_response=False)
+
     def test_create_event_reads_time_in_city_zone(self):
         r = self.client.post(
             reverse("studio:event_new"),
