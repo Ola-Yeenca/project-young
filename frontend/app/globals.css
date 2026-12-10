@@ -629,6 +629,10 @@ label.ck{font-family:var(--sans);font-size:.9rem;font-weight:400;letter-spacing:
 .nodates p{font-family:var(--serif);font-size:clamp(1.5rem,3.2cqw,2.1rem);line-height:1.15;color:var(--ink)}
 .nodates a{font-size:.84rem;color:var(--ink-2);border-bottom:1px solid var(--gold);padding-bottom:3px;transition:color .2s}
 .nodates a:hover{color:var(--gold-deep)}
+/* no rows, no column headings */
+.idx:has(.nodates) .hd{display:none}
+/* What we do: the three links sit on one line however long each description is */
+.wwd .cityc{grid-template-rows:auto 1fr auto;align-content:stretch}
 .err{font-family:var(--sans);font-size:.78rem;font-weight:400;letter-spacing:.01em;text-transform:none;color:var(--err)}
 .fail{padding:14px 16px;border-radius:12px;border:1px solid var(--line-2);font-size:.88rem;color:var(--ink-2)}
 .sk{background:var(--bg-2);border-radius:8px;animation:skp 1.4s ease-in-out infinite}
