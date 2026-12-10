@@ -1,8 +1,8 @@
 "use client";
 
-// Phones and tablets (app container under 860px): the Menu button in the top bar and the
-// full-screen menu it opens. The header stays on top while it is open, so the button (now ×) and
-// the city switch never move. Desktop has the inline nav instead and never shows either.
+// Phones and tablets (app container under 860px): the tab bar at the bottom and the full-screen
+// menu its last slot opens. The header and the bar stay on top while it is open, so the city switch
+// and Close never move. Desktop has the inline nav instead and never shows either.
 
 import Link from "next/link";
 import { useLayoutEffect, useRef } from "react";
@@ -15,18 +15,36 @@ import { asksAfterBuying } from "@/lib/taste";
 
 const FOCUSABLE = 'a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
-export function MenuButton({ open, onClick, ref }: { open: boolean; onClick: () => void; ref: React.Ref<HTMLButtonElement> }) {
+const TABS = [
+  ["/events", "Events"],
+  ["/talent", "Talent"],
+  ["/gallery", "Gallery"],
+  ["/shop", "Shop"],
+] as const;
+
+/**
+ * Option B: a slim floating bar for the thumb. Four sections by name, and Menu in the last slot
+ * for everything else. A gold capsule glides to the current section and fades off elsewhere.
+ */
+export function TabBar({ open, onMenu, ref }: { open: boolean; onMenu: () => void; ref: React.Ref<HTMLButtonElement> }) {
+  const { view } = useSite();
+  const on = section(view);
+  const at = TABS.findIndex(([href]) => href === on);
   return (
-    <button ref={ref} className={`mbtn${open ? " open" : ""}`} aria-label="Menu" aria-expanded={open} aria-controls="menu" onClick={onClick}>
-      <span className="mw" aria-hidden="true">
-        <span>Menu</span>
-        <span>Close</span>
-      </span>
-      <span className="gl" aria-hidden="true">
-        <i></i>
-        <i></i>
-      </span>
-    </button>
+    <nav className="tabs" aria-label="Sections" style={{ "--i": Math.max(0, at) } as React.CSSProperties}>
+      <span className={`knob${at < 0 || open ? " off" : ""}`} aria-hidden="true"></span>
+      {TABS.map(([href, label]) => (
+        <Link key={href} href={href} className={on === href ? "on" : ""} aria-current={on === href ? "page" : undefined}>
+          {label}
+        </Link>
+      ))}
+      <button ref={ref} className={`tm${open ? " open" : ""}`} aria-label="Menu" aria-expanded={open} aria-controls="menu" onClick={onMenu}>
+        <span className="mw" aria-hidden="true">
+          <span>Menu</span>
+          <span>Close</span>
+        </span>
+      </button>
+    </nav>
   );
 }
 

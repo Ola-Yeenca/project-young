@@ -113,24 +113,14 @@ nav.top a:hover::after,nav.top a.on::after{transform:scaleX(1);transform-origin:
 }
 header{transition:border-color .4s var(--ease)}
 header.menu-open{z-index:32;border-bottom-color:transparent}
-.mbtn{display:inline-flex;align-items:center;gap:9px;min-height:44px;min-width:44px;padding:0 2px 0 8px;color:var(--ink);-webkit-tap-highlight-color:transparent}
-/* the word rolls from Menu to Close; sized to "Menu", so Close spills left into the button's padding */
-.mbtn .mw{position:relative;height:1.2em;clip-path:inset(0 -1em);font-size:.7rem;font-weight:500;letter-spacing:.16em;line-height:1.2;text-transform:uppercase}
-.mbtn .mw span{display:block;white-space:nowrap;transition:translate .5s var(--ease)}
-.mbtn .mw span+span{position:absolute;right:0;top:100%}
-.mbtn.open .mw span{translate:0 -100%}
-.mbtn .gl{position:relative;width:18px;height:9px;flex-shrink:0}
-/* two rules, the lower one shorter; open, they meet in the middle and then cross (closing reverses it) */
-.mbtn .gl i{position:absolute;right:0;width:100%;height:1.5px;border-radius:1px;background:currentColor;transition:top .25s var(--ease) .2s,rotate .35s var(--ease),width .35s var(--ease)}
-.mbtn .gl i:first-child{top:0}
-.mbtn .gl i:last-child{top:calc(100% - 1.5px);width:62%;background:var(--gold)}
-.mbtn.open .gl i{top:calc(50% - .75px);width:100%;transition:top .25s var(--ease),rotate .45s var(--spring) .18s,width .3s var(--ease)}
-.mbtn.open .gl i:first-child{rotate:45deg}
-.mbtn.open .gl i:last-child{rotate:-45deg}
-@container app (width < 360px){.mbtn .mw{display:none}}
-.mnav{position:fixed;inset:0;z-index:31;height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding:62px 0 calc(24px + env(safe-area-inset-bottom,0px));background:radial-gradient(110% 42% at 50% 0%,color-mix(in srgb,var(--gold) 8%,transparent),transparent 70%),var(--bg);visibility:hidden;clip-path:inset(0 0 100% 0);transition:clip-path .45s var(--snap),visibility 0s linear .45s}
+/* the word rolls from Menu to Close; sized to "Menu", so Close spills left */
+.mw{position:relative;display:block;height:1.2em;clip-path:inset(0 -1em);line-height:1.2}
+.mw span{display:block;white-space:nowrap;transition:translate .5s var(--ease)}
+.mw span+span{position:absolute;right:0;top:100%}
+.open>.mw span{translate:0 -100%}
+.mnav{position:fixed;inset:0;z-index:31;height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding:62px 0 calc(var(--dock-h) + 24px);background:radial-gradient(110% 42% at 50% 0%,color-mix(in srgb,var(--gold) 8%,transparent),transparent 70%),var(--bg);visibility:hidden;clip-path:inset(0 0 100% 0);transition:clip-path .45s var(--snap),visibility 0s linear .45s}
 .mnav.open{visibility:visible;clip-path:inset(0);transition:clip-path .45s var(--ease),visibility 0s}
-@container app (width >= 860px){.mbtn,.mnav{display:none}}
+@container app (width >= 860px){.mnav{display:none}}
 .mnav-in{min-height:100%;display:flex;flex-direction:column;padding-top:clamp(8px,3dvh,32px)}
 .mnav-l{list-style:none;margin:0;padding:0}
 .mnav-l li{position:relative}
@@ -165,7 +155,7 @@ header.menu-open{z-index:32;border-bottom-color:transparent}
 .mnav-ft .ct{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-left:auto;font-size:.75rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);transition:color .25s}
 .mnav-ft .ct:hover{color:var(--gold-deep)}
 @media(prefers-reduced-motion:reduce){
-  .mbtn .mw span,.mbtn .gl i,.mbtn.open .gl i{transition:none}
+  .mw span{transition:none}
   .mnav{clip-path:none;opacity:0;transition:opacity .25s,visibility 0s linear .25s}
   .mnav.open{clip-path:none;opacity:1;transition:opacity .25s,visibility 0s}
   /* separate rules: the minifier folds transform:none + translate:none into one transform and drops the translate */
@@ -458,9 +448,10 @@ textarea{min-height:80px;resize:vertical}
 .sent{display:grid;gap:8px;padding:26px;border-radius:14px;background:var(--gold-wash);border:1px solid color-mix(in srgb,var(--gold) 30%,transparent);animation:pop .7s var(--ease) both}
 .sent b{font-family:var(--serif);font-size:1.8rem;font-weight:400;letter-spacing:-.005em;line-height:1.1}
 
-/* footer / now playing */
-/* --dock-h: what the bottom edge of the screen keeps clear (the home indicator on phones) */
-footer,.dock,.consent{--dock-h:env(safe-area-inset-bottom,0px)}
+/* footer / tabs / now playing */
+/* --dock-h: what the floating tab bar takes from the bottom of the screen on phones */
+footer,.dock,.consent,.mnav{--dock-h:calc(64px + env(safe-area-inset-bottom,0px))}
+@container app (min-width:860px){footer,.dock,.consent,.mnav{--dock-h:0px}}
 footer{--np:0px;border-top:1px solid var(--line);padding:36px 0 calc(var(--dock-h) + var(--np) + 28px);font-size:.8rem;color:var(--mute)}
 .app:has(.np.on) footer{--np:60px}
 .ft{display:grid;grid-template-columns:1fr auto;grid-template-areas:"brand social" "nav nav" "base base";align-items:center;gap:26px 16px}
@@ -491,6 +482,22 @@ footer{--np:0px;border-top:1px solid var(--line);padding:36px 0 calc(var(--dock-
   .ft-by{margin-left:auto}
 }
 .dock{position:sticky;bottom:0;z-index:30;height:0}
+/* Option B: the phone tab bar. Fixed rather than in the dock so it can sit above the open menu. */
+.tabs{--pad:5px;position:fixed;z-index:33;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));isolation:isolate;display:grid;grid-template-columns:repeat(5,1fr);width:min(calc(100% - 24px),440px);height:52px;padding:var(--pad);border-radius:999px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--bg-2) 80%,transparent);backdrop-filter:saturate(1.4) blur(18px);box-shadow:0 18px 40px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(238,232,220,.04);translate:-50% 0}
+.tabs .knob{position:absolute;z-index:-1;top:var(--pad);bottom:var(--pad);left:var(--pad);width:calc((100% - 2 * var(--pad)) / 5);border-radius:999px;background:color-mix(in srgb,var(--gold) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 50%,transparent);translate:calc(var(--i) * 100%) 0;transition:translate .55s var(--spring),opacity .3s,scale .3s var(--ease)}
+.tabs .knob.off{opacity:0;scale:.85}
+.tabs a,.tabs .tm{position:relative;display:grid;place-items:center;min-width:0;border-radius:999px;font-size:.66rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);-webkit-tap-highlight-color:transparent;transition:color .3s}
+.tabs a.on,.tabs .tm.open{color:var(--gold-deep)}
+.tabs .tm{color:var(--ink)}
+.tabs .tm::before{content:"";position:absolute;left:0;top:30%;bottom:30%;width:1px;background:var(--line-2)}
+.tabs a:focus-visible,.tabs .tm:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+@media(hover:hover){.tabs a:hover{color:var(--ink)}}
+@container app (width < 360px){.tabs a,.tabs .tm{font-size:.6rem;letter-spacing:.1em}}
+@container app (min-width:860px){.tabs{display:none}}
+/* the pill would float over the open menu */
+.app:has(.mnav.open) .np{opacity:0;pointer-events:none}
+/* with the bar taking the bottom of the screen, the menu tightens on shorter phones so it still fits */
+@media(max-height:900px){@container app (width < 860px){.mnav-l a{padding:10px 0 9px}.mnav-nx{margin-top:28px}.mnav-mt{padding-top:28px}}}
 .np{position:absolute;left:16px;bottom:calc(var(--dock-h) + 12px);z-index:29;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;border-radius:999px;background:var(--bg-2);color:var(--ink);border:1px solid var(--line-2);font-size:.8rem;box-shadow:0 12px 30px -12px rgba(0,0,0,.6);transform:translateY(30px);opacity:0;transition:transform .55s var(--ease),opacity .4s;pointer-events:none}
 .np.on{transform:none;opacity:1;pointer-events:auto}
 .np .vin{width:28px;height:28px;border-radius:50%;background:conic-gradient(var(--gold),#2A2216,var(--gold));animation:spin 1.8s linear infinite;flex-shrink:0}
@@ -715,4 +722,5 @@ header{backdrop-filter:saturate(1.4) blur(14px)}
 .legal p a,.legal .kv a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .legal .kv div{grid-template-columns:minmax(104px,28%) 1fr}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}}
+@media(prefers-reduced-motion:reduce){.tabs .knob{transition:none}}
 @media(prefers-reduced-motion:reduce){.mq{overflow-x:auto;scrollbar-width:thin}.mq .tr{padding-inline:20px}.mq .copy{display:none}}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSite } from "./site";
-import { MenuButton, MobileMenu } from "./MobileMenu";
+import { MobileMenu, TabBar } from "./MobileMenu";
 import { beatEnv, stop } from "@/lib/audio";
 import { fmtT, isHttp } from "@/lib/format";
 import mark from "@/public/hoy-mark.jpg";
@@ -117,11 +117,11 @@ export function Header() {
           <div className="hr">
             <Clock />
             <CitySwitch />
-            <MenuButton ref={menuBtn} open={open} onClick={() => setOpenAt(open ? null : pathname)} />
           </div>
         </div>
       </header>
       <MobileMenu open={open} close={close} button={menuBtn} />
+      <TabBar ref={menuBtn} open={open} onMenu={() => setOpenAt(open ? null : pathname)} />
     </>
   );
 }
@@ -181,7 +181,7 @@ export function Footer() {
 
 /**
  * Now playing: the HOY Radio pill, bottom-left over every page. The dock has no height; the pill hangs
- * from its bottom edge, clear of the safe-area inset (--dock-h). Keep .np inside .dock.
+ * from its bottom edge, clear of the phone tab bar (--dock-h). Keep .np inside .dock.
  */
 export function Dock() {
   const { playing, records, grooves, cur, onAir } = useSite();
