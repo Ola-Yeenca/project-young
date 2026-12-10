@@ -59,7 +59,8 @@
       </section>
 
       <section class="card card-b">
-        <div class="sect-h"><span class="sq soft-blue">{% include "studio/_i.html" with i="ticket" %}</span>Tickets</div>
+        <div class="sect-h"><span class="sq soft-blue">{% include "studio/_i.html" with i="ticket" %}</span>Tickets
+          {% if event and perms.sales.view_eventday %}<a class="link" href="{% url 'studio:ticket_event' event.pk %}">View tickets {% include "studio/_i.html" with i="arrow" %}</a>{% endif %}</div>
         <div class="fgrid">
           {% include "studio/_field.html" with f=form.ticket_url wide=1 %}
           {% include "studio/_field.html" with f=form.ticket_provider %}

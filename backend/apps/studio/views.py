@@ -490,9 +490,14 @@ def event_edit(request, pk=None):
     form = EventForm(request.POST or None, request.FILES or None, instance=event, initial=initial)
     if request.method == "POST":
         if request.POST.get("action") == "delete" and event and request.user.has_perm("events.delete_event"):
-            log(request, event, DELETED, "deleted in Studio")
             title = event.title
-            event.delete()
+            try:
+                with transaction.atomic():
+                    log(request, event, DELETED, "deleted in Studio")
+                    event.delete()
+            except ProtectedError:
+                messages.error(request, f"{title} has ticket data, so it can't be deleted. Move it to drafts instead.")
+                return redirect("studio:event_edit", pk=event.pk)
             messages.success(request, f"Deleted {title}.")
             return redirect("studio:events")
         if form.is_valid():

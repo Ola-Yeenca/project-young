@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import crowd, views
+from . import crowd, tickets, views
 
 app_name = "studio"
 
@@ -24,6 +24,8 @@ urlpatterns = [
     path("events/new/", views.event_edit, name="event_new"),
     path("events/<int:pk>/", views.event_edit, name="event_edit"),
     path("events/<int:pk>/toggle/<str:field>/", views.event_toggle, name="event_toggle"),
+    path("tickets/", tickets.overview, name="tickets"),
+    path("tickets/<int:pk>/", tickets.event, name="ticket_event"),
     path("talent/", views.talent, name="talent"),
     path("talent/new/", views.talent_edit, name="talent_new"),
     path("talent/<int:pk>/", views.talent_edit, name="talent_edit"),

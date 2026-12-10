@@ -1,0 +1,102 @@
+{% extends "studio/base.html" %}{% load studio %}
+{% block title %}{{ event.title }} · Tickets{% endblock %}
+{% block icon %}{% include "studio/_i.html" with i="ticket" %}{% endblock %}
+{% block heading %}Tickets{% endblock %}
+{% block sub %}<a href="{% url 'studio:tickets' %}">Tickets</a> / {{ event.title }}{% endblock %}
+{% block filters %}
+<div class="filters">
+  <a class="btn ghost sm" href="{% url 'studio:tickets' %}">← All events</a>
+  <span class="grow"></span>
+  <span class="updated">Views and Buy clicks counted on the HOY site</span>
+</div>
+{% endblock %}
+{% block content %}
+<section class="card tk-head">
+  {% if event.poster %}<img class="thumb" src="{{ event.poster.url }}" alt="">{% else %}<span class="thumb ph">{% include "studio/_i.html" with i="image" %}</span>{% endif %}
+  <div class="t">
+    {% if event.status == 'draft' %}<span class="pill gold">Draft</span>{% elif event.status == 'cancelled' %}<span class="pill crit">Cancelled</span>{% elif event.sold_out %}<span class="pill good">Sold out</span>{% else %}<span class="pill good">Live</span>{% endif %}
+    <h2>{{ event.title }}</h2>
+    <span class="meta">{{ event.local_starts_at|date:"l j F, H:i" }} · {{ when.rel }} · {{ event.venue.name }}, {{ event.city }}</span>
+  </div>
+  <div class="acts">
+    {% if perms.events.change_event %}<a class="btn sm" href="{% url 'studio:event_edit' event.pk %}">Edit event</a>{% endif %}
+    {% if ticket_link %}<a class="btn sm" href="{{ ticket_link }}" target="_blank" rel="noopener">Open ticket page {% include "studio/_i.html" with i="arrow-ur" %}</a>{% endif %}
+  </div>
+</section>
+
+<section class="kpis" aria-label="Ticket numbers">
+  <div class="kpi static">
+    <div class="h"><span class="sq ink">{% include "studio/_i.html" with i="eye" %}</span>Views</div>
+    <div class="v"><div class="big">{{ total.views }}</div><div class="foot"><span>{{ month.views }} in the last 30 days</span></div></div>
+  </div>
+  <div class="kpi static">
+    <div class="h"><span class="sq gold">{% include "studio/_i.html" with i="ticket" %}</span>Buy clicks</div>
+    <div class="v"><div class="big">{{ total.buy_clicks }}</div><div class="foot"><span>{{ month.buy_clicks }} in the last 30 days</span></div></div>
+  </div>
+  <div class="kpi static">
+    <div class="h"><span class="sq soft-gold">{% include "studio/_i.html" with i="arrow-ur" %}</span>Click rate</div>
+    <div class="v">
+      <div class="big">{% if total.rate is None %}—{% else %}{{ total.rate }}<small>%</small>{% endif %}</div>
+      <div class="foot">{% if total.rate is not None %}<span class="progress"><i class="gold" style="width:{{ total.rate }}%"></i></span>{% endif %}<span>{% if total.rate is None %}No views yet{% else %}Buy clicks per view{% endif %}</span></div>
+    </div>
+  </div>
+  <div class="kpi static">
+    <div class="h"><span class="sq green">{% include "studio/_i.html" with i="check" %}</span>Sold</div>
+    <div class="v">
+      <div class="big">{% if event.sold_out %}100<small>%</small>{% elif event.sold_percent is not None %}{{ event.sold_percent }}<small>%</small>{% else %}—{% endif %}</div>
+      <div class="foot">
+        {% if event.sold_out or event.sold_percent is not None %}<span class="progress"><i class="{% if event.sold_out %}done{% endif %}" style="width:{% if event.sold_out %}100{% else %}{{ event.sold_percent }}{% endif %}%"></i></span><span>{% if event.sold_out %}sold out{% else %}set on the event{% endif %}</span>
+        {% else %}<span>Waiting for Fourvenues</span>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="split tickets">
+  <div class="col">
+    <section class="card">
+      <div class="card-h"><span class="badge-ico">{% include "studio/_i.html" with i="calendar" %}</span><h2>Last 30 days</h2><span class="legend"><span><i class="lg-v"></i>Views</span><span><i style="background:var(--s-a)"></i>Buy clicks</span></span></div>
+      <div class="dm-head"><span class="big">{{ month.views }}</span><span>view{{ month.views|pluralize }} and {{ month.buy_clicks }} Buy click{{ month.buy_clicks|pluralize }}</span></div>
+      <div class="chart-wrap">
+        <div class="bars-plot">
+          {% if chart.top %}<span class="ytop num">{{ chart.top }}</span>{% endif %}
+          <svg class="bars" viewBox="0 0 {{ chart.width }} {{ chart.height }}" preserveAspectRatio="none" role="img" aria-label="Views and Buy clicks per day over the last 30 days, on one scale. The table below has the numbers.">
+            {% if chart.top %}<line class="grid" x1="0" x2="{{ chart.width }}" y1="0" y2="0"/>{% endif %}
+            {% for c in chart.cols %}<g class="c" data-tip="{{ c.tip }}">
+              <rect class="col-hit" x="{{ c.x }}" y="0" width="{{ chart.step }}" height="{{ chart.height }}"/>
+              {% if c.vh %}<rect class="v" x="{{ c.vx }}" y="{{ c.vy }}" width="{{ c.vw }}" height="{{ c.vh }}"/>{% endif %}
+              {% if c.kh %}<rect class="k" x="{{ c.kx }}" y="{{ c.ky }}" width="{{ c.kw }}" height="{{ c.kh }}"/>{% endif %}
+            </g>{% endfor %}
+            <line class="base" x1="0" x2="{{ chart.width }}" y1="{{ chart.height }}" y2="{{ chart.height }}"/>
+          </svg>
+        </div>
+        <div class="xl-row" aria-hidden="true">{% for c in chart.cols %}{% if c.label %}<span style="left:{{ c.pct }}%">{{ c.label }}</span>{% endif %}{% endfor %}</div>
+        <div class="tip"></div>
+      </div>
+      <details class="table"><summary>View as table</summary>
+        <table><thead><tr><th>Day</th><th>Views</th><th>Buy clicks</th></tr></thead><tbody>
+        {% for d in days reversed %}{% if d.views or d.buy_clicks %}<tr><td>{{ d.date|date:"D d M" }}</td><td>{{ d.views }}</td><td>{{ d.buy_clicks }}</td></tr>{% endif %}{% endfor %}
+        {% if not month.views and not month.buy_clicks %}<tr><td colspan="3">No views or Buy clicks in this period.</td></tr>{% endif %}
+        </tbody></table>
+      </details>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><span class="badge-ico">{% include "studio/_i.html" with i="arrow-ur" %}</span><h2>Where clicks come from</h2></div>
+      <div class="card-b"><p class="muted">Every Buy link on the site carries utm tags, so Fourvenues and Google Analytics reports can attribute each sale to this event and to the button that sent the buyer.</p></div>
+      <div class="facts">
+        <div><span>utm_source</span><b class="mono-v">houseofyoung</b></div>
+        <div><span>utm_campaign</span><b class="mono-v">{{ event.slug }}</b></div>
+        <div><span>utm_content</span><b class="mono-v">hero · sheet · event-page</b></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card">
+      <div class="card-h"><span class="badge-ico">{% include "studio/_i.html" with i="user" %}</span><h2>Buyers</h2></div>
+      <div class="empty">{% include "studio/_i.html" with i="user" %}<b>No buyer list yet</b><span>Buyer names and emails will appear here once Fourvenues is connected.</span></div>
+    </section>
+  </div>
+</div>
+{% endblock %}

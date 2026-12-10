@@ -456,6 +456,51 @@ input.file{font:inherit;font-size:.84rem;color:var(--mute);max-width:100%}
 .result{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px}
 .result:hover{background:var(--sunk)}
 
+/* ================= tickets ================= */
+.note{display:flex;align-items:flex-start;gap:12px;padding:12px 16px 12px 12px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh);font-size:.9rem;color:var(--ink-2)}
+.note .sq{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.note .sq .ico{width:17px;height:17px}
+.note p{padding-top:6px}
+.note b{color:var(--ink);font-weight:500}
+.stat{white-space:nowrap}
+.stat b{font-weight:500;font-variant-numeric:tabular-nums}
+.stat small{color:var(--mute);font-size:.82rem;margin-left:4px}
+.tk-tbl tbody tr{position:relative;cursor:pointer}
+.tk-tbl .item::after{content:"";position:absolute;inset:0;border-radius:14px}
+.tk-tbl td:last-child .qty{margin-left:auto}
+.tk-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:6px 18px 6px 6px}
+.tk-head .thumb{width:84px;height:84px}
+.tk-head .t{flex:1;min-width:200px;display:grid;gap:6px;justify-items:start;padding:6px 0}
+.tk-head h2{font-size:1.3rem}
+.tk-head .meta{font-size:.86rem;color:var(--mute)}
+.tk-head .acts{display:flex;gap:8px;flex-wrap:wrap}
+.tk-head .acts .ico{width:15px;height:15px}
+.kpi.static:hover{box-shadow:none;transform:none}
+.tickets.split>.col:last-child{order:0}
+.tk-list{display:grid;gap:4px;padding:6px}
+.tk-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:11px 14px;border-radius:12px;background:var(--sunk);transition:background .15s}
+.tk-row:hover{background:var(--hover)}
+.tk-row b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-row small{display:block;color:var(--mute);font-size:.78rem;white-space:nowrap}
+.tk-row .n{text-align:right;font-variant-numeric:tabular-nums}
+/* daily bars: views behind, Buy clicks in front, one scale. The SVG stretches; labels are HTML. */
+.bars-plot{position:relative;padding-top:8px}
+.bars{width:100%;height:170px;display:block;overflow:visible}
+.bars .v{fill:color-mix(in srgb,var(--ink) 28%,transparent)}
+.bars .k{fill:var(--s-a)}
+.bars .col-hit{fill:transparent}
+.bars g.c:hover .col-hit{fill:color-mix(in srgb,var(--ink) 5%,transparent)}
+.bars .base{stroke:var(--line-2);stroke-width:1;vector-effect:non-scaling-stroke}
+.bars .grid{stroke:var(--line-2);stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.ytop{position:absolute;right:0;top:8px;transform:translateY(-50%);padding-left:6px;background:var(--card);font-size:11px;color:var(--mute)}
+.xl-row{position:relative;height:16px;margin-top:6px}
+.xl-row span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--mute);white-space:nowrap}
+.legend .lg-v{background:color-mix(in srgb,var(--ink) 28%,transparent)}
+.facts .mono-v{display:block;font-family:var(--mono);font-size:.8rem;overflow-wrap:anywhere}
+.sect-h .link{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:.86rem;font-weight:500;color:var(--ink-2)}
+.sect-h .link:hover{color:var(--ink)}
+.sect-h .link .ico{width:15px;height:15px}
+
 /* toasts / login / scrim */
 .toasts{position:fixed;right:20px;bottom:20px;z-index:100;display:grid;gap:8px;max-width:min(420px,calc(100vw - 40px))}
 .toast{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:13px;background:var(--ink);color:var(--bg);box-shadow:0 18px 40px -16px rgba(0,0,0,.5);font-size:.88rem;animation:toast .45s var(--ease) both}
