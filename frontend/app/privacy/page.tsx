@@ -87,6 +87,10 @@ export default async function Page() {
             : "That\u2019s all. The site uses no analytics or advertising cookies and no third-party trackers, so there\u2019s no cookie banner."}{" "}
           The team&apos;s Studio uses sign-in cookies for staff only.
         </p>
+        <p>
+          We also count, for each event, how many people looked at it and how many clicked its ticket button. These are plain totals: no cookie, no identifier
+          and no IP address is kept. Your browser only remembers, for as long as the tab is open, which events it has already counted.
+        </p>
         {GA && (
           <>
             <p>
@@ -110,7 +114,8 @@ export default async function Page() {
         <h3 id="tickets">Ticket sellers</h3>
         <p>
           Tickets are sold by {ticketSellers(cities)}. When you buy a ticket you do it on their site, and they handle your purchase and its personal data as a separate
-          controller under their own terms and privacy policy. We never see your card details.
+          controller under their own terms and privacy policy. We never see your card details. Ticket links from our site carry a short tag naming our site and the
+          event, so we can see which pages lead to ticket sales. It says nothing about you.
         </p>
 
         <h3 id="rights">Your rights</h3>
