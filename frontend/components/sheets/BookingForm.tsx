@@ -3,7 +3,7 @@
 // Booking enquiry inside the talent sheet (prototype L808-816, GAPS A7, A8).
 // POSTs to /enquiries/booking/.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Err, Fail, Honeypot, Privacy, errProps, str, useEnquiry } from "../forms/fields";
 
 const TYPES: [string, string][] = [
@@ -24,9 +24,22 @@ const AUDIENCE: [string, string][] = [
 const FIELDS = ["client_name", "company", "email", "phone", "event_date", "event_location", "event_type", "expected_audience", "message", "privacy_accepted"];
 const ID = "b";
 
-export function BookingForm({ talent, name, style }: { talent: string; name: string; style?: React.CSSProperties }) {
+export function BookingForm({
+  talent,
+  name,
+  unavailable = [],
+  style,
+}: {
+  talent: string;
+  name: string;
+  /** Taken dates (YYYY-MM-DD). Picking one shows a note; the form still sends. */
+  unavailable?: string[];
+  style?: React.CSSProperties;
+}) {
   const { errors, setErrors, sending, reference, send, clear } = useEnquiry("/enquiries/booking/");
   const sent = useRef<HTMLDivElement>(null);
+  const [date, setDate] = useState("");
+  const taken = date !== "" && unavailable.includes(date);
 
   useEffect(() => {
     if (reference) sent.current?.focus();
@@ -99,8 +112,12 @@ export function BookingForm({ talent, name, style }: { talent: string; name: str
           <div className="f2">
             <label>
               Event date
-              <input name="event_date" type="date" required {...errProps(errors, ID, "event_date")} />
+              <input name="event_date" type="date" required onChange={(e) => setDate(e.currentTarget.value)} {...errProps(errors, ID, "event_date")} />
               <Err errors={errors} id={ID} name="event_date" />
+              {/* Not an error: the enquiry still goes through. Kept in the page so screen readers hear it appear. */}
+              <span className="taken" role="status">
+                {taken ? `${name} is already booked that day. Send it anyway and we’ll suggest the nearest free dates or a similar act.` : ""}
+              </span>
             </label>
             <label>
               Location

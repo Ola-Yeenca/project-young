@@ -72,6 +72,15 @@ export type TalentDetail = Talent & {
   links: { label: string; url: string }[];
   media: Media[];
   upcoming_events: { title: string; slug: string; starts_at: string; city: string }[];
+  /** e.g. "60–120 min"; empty when not set. */
+  set_length: string;
+  /** Public guide such as "From €800", or null for "Fee on request". */
+  fee: string | null;
+  tech_needs: string;
+  /** Only filled when `travels` is true. */
+  travel_cities: string[];
+  /** Taken dates (YYYY-MM-DD), today to about four months ahead. Dates only, never why. */
+  unavailable: string[];
 };
 
 export type AlbumItem = {

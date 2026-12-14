@@ -1,0 +1,39 @@
+<section class="card" id="availability">
+  <div class="card-h"><span class="badge-ico">{% include "studio/_i.html" with i="calendar" %}</span><h2>Availability</h2><span class="tag">{{ a.count }}</span></div>
+  <div class="card-b avail">
+    <p class="muted avail-sub">Taken days to {{ a.until|date:"j M" }}, from HOY events, bookings on hold or confirmed, and blocked dates. The site shows only the dates.</p>
+    {% for m in a.months %}
+    <div class="avail-m">
+      <h3>{{ m.first|date:"F Y" }}</h3>
+      <ul>
+        {% for r in m.rows %}
+        <li>
+          <span class="avail-d num">{% if r.start == r.end %}{{ r.start|date:"D j" }}{% else %}{{ r.start|date:"j" }}–{{ r.end|date:"j" }}{% endif %}</span>
+          <span class="avail-r">
+            {% for c in r.items %}
+            <span class="avail-i k-{{ c.kind }}">
+              <i aria-hidden="true"></i>
+              <span class="avail-k">{% if c.kind == 'event' %}Event{% elif c.kind == 'booking' %}Booking{% else %}Blocked{% endif %}</span>
+              {% if c.url %}<a href="{{ c.url }}">{{ c.label }}</a>{% elif c.label %}<span>{{ c.label }}</span>{% else %}<span class="muted">No note</span>{% endif %}
+              {% if c.kind == 'blocked' %}<form method="post" action="{% url 'studio:talent_block_delete' person.pk c.pk %}">{% csrf_token %}<button class="avail-x confirm" data-confirm="Remove?" aria-label="Remove this block{% if c.label %}: {{ c.label }}{% endif %}">Remove</button></form>{% endif %}
+            </span>
+            {% endfor %}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% empty %}
+    <p class="avail-none">Free to {{ a.until|date:"j M" }}.</p>
+    {% endfor %}
+    <form class="avail-add" method="post" action="{% url 'studio:talent_block_add' person.pk %}">{% csrf_token %}
+      <b>Block dates</b>
+      <div class="avail-dates">
+        <div class="f"><label for="{{ block_form.start.id_for_label }}">{{ block_form.start.label }}</label>{{ block_form.start }}</div>
+        <div class="f"><label for="{{ block_form.end.id_for_label }}">{{ block_form.end.label }}</label>{{ block_form.end }}</div>
+      </div>
+      <div class="f"><label for="{{ block_form.note.id_for_label }}">{{ block_form.note.label }} <span class="muted">· team only</span></label>{{ block_form.note }}</div>
+      <button class="btn">{% include "studio/_i.html" with i="plus" %}Block these dates</button>
+    </form>
+  </div>
+</section>

@@ -4,7 +4,7 @@ from django.utils.html import format_html, format_html_join
 
 from apps.studio.forms import music_style_names
 
-from .models import Talent, TalentMedia
+from .models import Talent, TalentBlock, TalentMedia
 
 
 class MusicStyleDatalistInput(forms.TextInput):
@@ -27,6 +27,12 @@ class TalentMediaInline(admin.TabularInline):
     fields = ("kind", "image", "video_url", "caption", "order")
 
 
+class TalentBlockInline(admin.TabularInline):
+    model = TalentBlock
+    extra = 0
+    fields = ("start", "end", "note")
+
+
 @admin.register(Talent)
 class TalentAdmin(admin.ModelAdmin):
     form = TalentAdminForm
@@ -36,10 +42,11 @@ class TalentAdmin(admin.ModelAdmin):
     list_filter = ("city", "category", "is_published", "is_featured", "booking_available")
     search_fields = ("name", "genre", "bio")
     prepopulated_fields = {"slug": ("name",)}
-    inlines = [TalentMediaInline]
+    inlines = [TalentMediaInline, TalentBlockInline]
     fieldsets = (
         ("Profile", {"fields": ("name", "slug", "city", "category", "genre", "photo", "bio", "previous_work")}),
-        ("Bookings", {"fields": ("booking_available", "travels")}),
+        ("Bookings", {"fields": ("booking_available", "travels", "travel_cities", "set_length", "fee_from", "tech_needs")}),
+        ("Team only", {"fields": ("rider_notes",)}),
         (
             "Links",
             {"fields": ("spotify_url", "apple_music_url", "soundcloud_url", "youtube_url", "instagram_url", "tiktok_url", "website_url")},
@@ -52,3 +59,12 @@ class TalentAdmin(admin.ModelAdmin):
         if obj.photo:
             return format_html('<img src="{}" style="width:44px;height:44px;object-fit:cover;border-radius:50%">', obj.photo.url)
         return "—"
+
+
+@admin.register(TalentBlock)
+class TalentBlockAdmin(admin.ModelAdmin):
+    list_display = ("talent", "start", "end", "note")
+    list_filter = ("talent__city",)
+    search_fields = ("talent__name", "note")
+    date_hierarchy = "start"
+    autocomplete_fields = ("talent",)

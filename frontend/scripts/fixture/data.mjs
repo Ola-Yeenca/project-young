@@ -112,6 +112,7 @@ export function build(base) {
         ...list, bio: t.bio, previous_work: t.work.split(" · "), travels: true,
         links: ["Spotify", "Apple Music", "YouTube", "Instagram", "TikTok"].map((label) => ({ label, url: "https://example.com/" })),
         media: [], upcoming_events: [],
+        set_length: "", fee: null, tech_needs: "", travel_cities: [], unavailable: [],
       });
     }
 

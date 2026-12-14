@@ -10,7 +10,7 @@ from apps.events.timezones import from_city_wall_time, to_city_wall_time
 from apps.gallery.models import Album, AlbumItem
 from apps.radio.models import MAX_MB, Track
 from apps.shop.models import Product, ProductPrice, ProductVariant
-from apps.talent.models import Talent
+from apps.talent.models import Talent, TalentBlock
 
 DT_FORMAT = "%Y-%m-%dT%H:%M"
 DJANGO_BLANK = "---------"
@@ -171,6 +171,11 @@ class TalentForm(StyledMixin, forms.ModelForm):
             "previous_work",
             "booking_available",
             "travels",
+            "set_length",
+            "fee_from",
+            "tech_needs",
+            "travel_cities",
+            "rider_notes",
             "spotify_url",
             "apple_music_url",
             "soundcloud_url",
@@ -182,9 +187,21 @@ class TalentForm(StyledMixin, forms.ModelForm):
             "is_featured",
             "featured_order",
         )
-        widgets = {"bio": forms.Textarea(attrs={"rows": 4}), "previous_work": forms.Textarea(attrs={"rows": 4})}
+        widgets = {
+            "bio": forms.Textarea(attrs={"rows": 4}),
+            "previous_work": forms.Textarea(attrs={"rows": 4}),
+            "tech_needs": forms.Textarea(attrs={"rows": 2}),
+            "rider_notes": forms.Textarea(attrs={"rows": 4}),
+            "set_length": forms.TextInput(attrs={"placeholder": "60–120 min"}),
+            "travel_cities": forms.TextInput(attrs={"placeholder": "Madrid, Lisbon, London"}),
+        }
         labels = {
             "booking_available": "Taking bookings",
+            "set_length": "Set length",
+            "fee_from": "Fee from",
+            "tech_needs": "Tech needs",
+            "travel_cities": "Travels to",
+            "rider_notes": "Rider & internal notes",
             "spotify_url": "Spotify",
             "apple_music_url": "Apple Music",
             "soundcloud_url": "SoundCloud",
@@ -200,12 +217,29 @@ class TalentForm(StyledMixin, forms.ModelForm):
             "genre": "Genre or speciality, for example Afrobeats or Amapiano.",
             "previous_work": "One per line, such as residencies, headline shows and brands.",
             "travels": "Takes bookings outside their home city.",
+            "set_length": "Shown on the site, for example 60–120 min.",
+            "fee_from": "Whole amount in the home city's currency. The site shows “From €800”, or “Fee on request” when blank.",
+            "tech_needs": "Shown on the site. Keep it to a line or two.",
+            "travel_cities": "Comma separated. Only shown when “Travels” is ticked.",
+            "rider_notes": "Team only — never shown on the site. Hospitality, contacts, payment terms.",
             "is_featured": "Shows them in the homepage line-up.",
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["genre"].widget.attrs.update({"list": "music-style-options", "autocomplete": "off"})
+
+
+class TalentBlockForm(StyledMixin, forms.ModelForm):
+    class Meta:
+        model = TalentBlock
+        fields = ("start", "end", "note")
+        widgets = {
+            "start": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "end": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "note": forms.TextInput(attrs={"placeholder": "Holiday, booked elsewhere"}),
+        }
+        labels = {"start": "From", "end": "To", "note": "Note"}
 
 
 class MusicStyleForm(StyledMixin, forms.ModelForm):

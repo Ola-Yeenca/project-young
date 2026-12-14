@@ -27,7 +27,8 @@ from apps.gallery.models import Album, AlbumItem, PhotoHit
 from apps.radio.models import Track
 from apps.sales import stats as sales_stats
 from apps.shop.models import Product
-from apps.talent.models import Talent, TalentMedia
+from apps.talent import availability
+from apps.talent.models import Talent, TalentBlock, TalentMedia
 
 from . import charts
 from .access import ADDED, CHANGED, DELETED, SCOPE_KEY, current_city, log, scoped, studio_view
@@ -45,6 +46,7 @@ from .forms import (
     QuickCityForm,
     QuickVenueForm,
     SiteSettingsForm,
+    TalentBlockForm,
     TalentForm,
     TrackForm,
     UploadForm,
@@ -53,7 +55,16 @@ from .forms import (
 )
 
 OVERDUE_AFTER = timedelta(hours=24)
-OPEN_STATUSES = [EnquiryBase.Status.NEW, EnquiryBase.Status.IN_PROGRESS, EnquiryBase.Status.WAITING]
+OPEN_STATUSES = [
+    EnquiryBase.Status.NEW,
+    EnquiryBase.Status.IN_PROGRESS,
+    EnquiryBase.Status.WAITING,
+    EnquiryBase.Status.QUOTED,
+    EnquiryBase.Status.HOLD,
+]
+# The bar on an enquiry. "Waiting on client" can happen at any point, so it shows as in progress.
+ENQUIRY_STEPS = ["new", "in_progress", "quoted", "hold", "won"]
+AVAILABILITY_DAYS = availability.WINDOW_DAYS
 FORM_ERRORS = "Some fields need fixing. They're marked on the form."
 
 
@@ -408,6 +419,8 @@ def enquiries(request):
         ("new", "New"),
         ("in_progress", "In progress"),
         ("waiting", "Waiting"),
+        ("quoted", "Quoted"),
+        ("hold", "On hold"),
         ("won", "Won"),
         ("lost", "Lost"),
         ("all", "All"),
@@ -417,8 +430,9 @@ def enquiries(request):
     code, selected = _get_enquiry(open_key)
     detail = None
     if selected:
-        steps = ["new", "in_progress", "waiting", "won"]
-        reached = steps.index(selected.status) if selected.status in steps else (3 if selected.status in ("lost", "closed") else 0)
+        steps = ENQUIRY_STEPS
+        stage = "in_progress" if selected.status == "waiting" else selected.status
+        reached = steps.index(stage) if stage in steps else (len(steps) - 1 if stage in ("lost", "closed") else 0)
         detail = {
             "kind": code,
             "e": selected,
@@ -429,6 +443,7 @@ def enquiries(request):
             "form": EnquiryUpdateForm(initial={"status": selected.status, "internal_notes": selected.internal_notes}),
             "statuses": EnquiryBase.Status.choices,
             "talent_enquiries": BookingEnquiry.objects.filter(talent=selected.talent).count() if code == "bk" and selected.talent_id else 0,
+            "clash": _clash(selected) if code == "bk" else [],
         }
 
     ctx = {
@@ -443,6 +458,42 @@ def enquiries(request):
         "cities": City.objects.filter(is_active=True),
     }
     return render(request, "studio/enquiries.html", ctx)
+
+
+def _clash(enquiry):
+    """Why the act on a booking enquiry is already taken on its date, leaving the enquiry itself out."""
+    if not enquiry.talent_id or not enquiry.event_date:
+        return []
+    taken = availability.taken_dates(enquiry.talent, enquiry.event_date, 1, exclude_enquiry=enquiry.pk)
+    return [_reason_row(r) for r in taken.get(enquiry.event_date, [])]
+
+
+def _reason_row(reason):
+    url = None
+    if reason.kind == availability.EVENT:
+        url = reverse("studio:event_edit", args=[reason.pk])
+    elif reason.kind == availability.BOOKING:
+        url = reverse("studio:enquiries") + f"?status=all&open=bk-{reason.pk}"
+    return {"kind": reason.kind, "label": reason.label, "pk": reason.pk, "url": url}
+
+
+def _availability_panel(person):
+    """Taken days in the same window the site shows, grouped by month. Runs of days with the same reasons share a row."""
+    today = availability.home_today(person)
+    rows = []
+    for day, reasons in availability.taken_dates(person, today, AVAILABILITY_DAYS).items():
+        last = rows[-1] if rows else None
+        if last and last["reasons"] == reasons and last["end"] + timedelta(days=1) == day and last["end"].month == day.month:
+            last["end"] = day
+        else:
+            rows.append({"start": day, "end": day, "reasons": reasons})
+    months = []
+    for row in rows:
+        row["items"] = [_reason_row(r) for r in row.pop("reasons")]
+        if not months or months[-1]["month"] != (row["start"].year, row["start"].month):
+            months.append({"month": (row["start"].year, row["start"].month), "first": row["start"], "rows": []})
+        months[-1]["rows"].append(row)
+    return {"months": months, "until": today + timedelta(days=AVAILABILITY_DAYS - 1), "count": sum(len(m["rows"]) for m in months)}
 
 
 @require_POST
@@ -628,11 +679,52 @@ def talent_edit(request, pk=None):
             return redirect("studio:talent_edit", pk=obj.pk)
         messages.error(request, FORM_ERRORS)
     recent = BookingEnquiry.objects.filter(talent=person).order_by("-created_at")[:5] if person else []
-    return render(
-        request,
-        "studio/talent_form.html",
-        {"nav": "talent", "form": form, "person": person, "upload": upload, "recent": recent, "music_styles": MusicStyle.objects.all()},
-    )
+    ctx = {"nav": "talent", "form": form, "person": person, "upload": upload, "recent": recent, "music_styles": MusicStyle.objects.all()}
+    if person:
+        ctx["availability"] = _availability_panel(person)
+        ctx["block_form"] = TalentBlockForm(prefix="block")
+    return render(request, "studio/talent_form.html", ctx)
+
+
+def _back_to_talent(request, person):
+    fallback = reverse("studio:talent_edit", args=[person.pk]) + "#availability"
+    back = request.POST.get("back") or fallback
+    if not url_has_allowed_host_and_scheme(back, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        back = fallback
+    return redirect(back)
+
+
+@require_POST
+@studio_view("talent.change_talent")
+def talent_block_add(request, pk):
+    person = get_object_or_404(Talent, pk=pk)
+    form = TalentBlockForm(request.POST, prefix="block", instance=TalentBlock(talent=person))
+    if form.is_valid():
+        block = form.save()
+        log(request, person, CHANGED, f"blocked {block}")
+        messages.success(request, f"Blocked {_span(block)} for {person.name}.")
+    else:
+        errors = [e for field in form.errors.values() for e in field]
+        messages.error(request, " ".join(errors) or "Couldn't block those dates. Check them and try again.")
+    return _back_to_talent(request, person)
+
+
+@require_POST
+@studio_view("talent.change_talent")
+def talent_block_delete(request, pk, block):
+    person = get_object_or_404(Talent, pk=pk)
+    item = get_object_or_404(TalentBlock, pk=block, talent=person)
+    span = _span(item)
+    item.delete()
+    log(request, person, CHANGED, f"unblocked {span}")
+    messages.success(request, f"{span} is free again for {person.name}.")
+    return _back_to_talent(request, person)
+
+
+def _span(block):
+    if block.start == block.end:
+        return f"{block.start:%a} {block.start.day} {block.start:%b}"
+    return f"{block.start.day} {block.start:%b} – {block.end.day} {block.end:%b}"
 
 
 @require_POST
