@@ -1,12 +1,17 @@
 import type { Album, City, CityBundle, EventItem, FAQ, Global, Product, Site, Talent, Track } from "./types";
 
 /**
- * The API base. On the server we prefer API_PROXY_URL (Railway's private network, avoiding a public
- * internet/TLS hop on every SSR fetch) and fall back to NEXT_PUBLIC_API_URL. In the browser we call
- * our own origin and next.config rewrites /api/v1/* to the API, so no CORS is needed.
+ * The API base. On the server we call the Django API's public URL; in the browser we call our own
+ * origin and next.config rewrites /api/v1/* to the API, so no CORS is needed.
+ *
+ * Not API_PROXY_URL for server fetches: that private address is plain HTTP, and Django's
+ * SECURE_SSL_REDIRECT answers a request without X-Forwarded-Proto: https with a 301 to https on a
+ * port that doesn't speak TLS, so every server render hung (Dec 2026). The rewrites can use it
+ * because they forward the visitor's X-Forwarded-Proto. Server reads are cached ("use cache"), so a
+ * private hop would save almost nothing anyway.
  */
 const PUBLIC_API = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8017/api/v1").replace(/\/$/, "");
-export const SERVER_API = (typeof window === "undefined" && process.env.API_PROXY_URL ? process.env.API_PROXY_URL : PUBLIC_API).replace(/\/$/, "");
+export const SERVER_API = PUBLIC_API;
 export const base = () => (typeof window === "undefined" ? SERVER_API : "/api/v1");
 
 const PUBLIC_ORIGIN = new URL(PUBLIC_API).origin;
