@@ -55,6 +55,7 @@ export function Marquee() {
 
   useEffect(() => {
     if (RM()) return;
+    const b = box.current;
     M.lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
@@ -63,8 +64,11 @@ export function Marquee() {
       if (Math.abs(M.sv) > 1) M.dir = M.sv > 0 ? -1 : 1;
     };
     let raf = 0,
-      last = 0;
+      last = 0,
+      inView = true;
     const frame = (now: number) => {
+      raf = 0;
+      if (document.hidden || !inView) return;
       const dt = Math.min(50, now - (last || now));
       last = now;
       const t = tr.current;
@@ -77,10 +81,25 @@ export function Marquee() {
       M.sv *= 0.9;
       raf = requestAnimationFrame(frame);
     };
-    raf = requestAnimationFrame(frame);
+    const resume = () => {
+      if (raf || document.hidden || !inView) return;
+      last = 0;
+      raf = requestAnimationFrame(frame);
+    };
+    const io = b
+      ? new IntersectionObserver(([en]) => {
+          inView = en.isIntersecting;
+          if (inView) resume();
+        })
+      : null;
+    if (b && io) io.observe(b);
+    document.addEventListener("visibilitychange", resume);
+    resume();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", resume);
       window.removeEventListener("scroll", onScroll);
     };
   }, []);
@@ -371,12 +390,22 @@ export function Lineup({ home }: { home: boolean }) {
 /* ---------------- from the floor ---------------- */
 
 /** The strip in its padded block; nothing at all once the city is loaded with no photos. */
-export function FloorStrip() {
+export function FloorStrip({ titled = false }: { titled?: boolean }) {
   const { bundle } = useSite();
   const shots = interleave(bundle?.albums ?? []).slice(0, 8);
   if (bundle && !shots.length) return null;
   return (
     <div className="wrap blk" style={{ paddingTop: 0 }}>
+      {titled && (
+        <div className="sh" data-rv="">
+          <h2>
+            From the <span className="it">floor</span>
+          </h2>
+          <Link className="r" href="/gallery">
+            Gallery →
+          </Link>
+        </div>
+      )}
       <div className="strip" id="home-strip" data-drift="">
         <Frames shots={shots} prefix="home" />
       </div>

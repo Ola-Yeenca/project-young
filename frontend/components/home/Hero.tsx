@@ -95,6 +95,7 @@ export function Hero() {
   const [spin, setSpin] = useState(0);
   const tok = `${slug}:${e?.slug ?? ""}:${spin}`;
 
+  const heroRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const eqRef = useRef<HTMLSpanElement>(null);
   const platterRef = useRef<HTMLDivElement>(null);
@@ -143,8 +144,14 @@ export function Hero() {
   /* ---- frame(): physics + beat-synced visuals, hero parts only ---- */
   useEffect(() => {
     const rm = RM();
+    const hero = heroRef.current;
+    const eqBars = eqRef.current ? [...eqRef.current.querySelectorAll<HTMLElement>("i")] : [];
     let raf = 0;
-    const frame = (now: number) => {
+    let inView = true;
+
+    const tick = (now: number) => {
+      raf = 0;
+      if (document.hidden || (!inView && !A.on)) return;
       const dt = Math.min(50, now - (T.last || now));
       T.last = now;
       T.target = A.on ? (33.333 * 360) / 60000 : rm ? 360 / 40000 : 360 / 12000;
@@ -162,7 +169,7 @@ export function Hero() {
       if (glowRef.current) glowRef.current.style.opacity = (0.26 + e * (A.on ? 0.5 : 0.14)).toFixed(3);
       if (discRef.current) discRef.current.style.transform = `scale(${1 + e * (A.on ? 0.012 : 0)})`;
       const lvl = (i: number, base: number) => Math.max(0.15, Math.min(1, base + e * (0.5 + 0.5 * Math.sin(now / 90 + i * 1.7))));
-      eqRef.current?.querySelectorAll<HTMLElement>("i").forEach((b, i) => (b.style.height = lvl(i, A.on ? 0.25 : 0.12) * 100 + "%"));
+      for (let i = 0; i < eqBars.length; i++) eqBars[i].style.height = lvl(i, A.on ? 0.25 : 0.12) * 100 + "%";
       if (A.on && A.ctx) for (let k = dueBars(); k > 0; k--) onRipple(1);
       else if (!rm) {
         const bar = Math.floor(((now / 1000) * bpmRef.current) / 60 / 4);
@@ -171,10 +178,29 @@ export function Hero() {
           onRipple(0.45);
         }
       }
-      raf = requestAnimationFrame(frame);
+      raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+
+    const resume = () => {
+      if (raf || document.hidden || (!inView && !A.on)) return;
+      T.last = 0;
+      raf = requestAnimationFrame(tick);
+    };
+
+    const io = hero
+      ? new IntersectionObserver(([en]) => {
+          inView = en.isIntersecting;
+          if (inView) resume();
+        })
+      : null;
+    if (hero && io) io.observe(hero);
+    document.addEventListener("visibilitychange", resume);
+    resume();
+    return () => {
+      cancelAnimationFrame(raf);
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", resume);
+    };
   }, []);
 
   /* ---- tonearm: drops at 700ms, .deep while playing ---- */
@@ -371,7 +397,7 @@ export function Hero() {
     deckPoster = city?.deck_poster || global.site?.deck_poster;
 
   return (
-    <div className={`hero grain${deckVideo || deckPoster ? " has-film" : ""}`}>
+    <div ref={heroRef} className={`hero grain${deckVideo || deckPoster ? " has-film" : ""}`}>
       <DeckVideo video={deckVideo} poster={deckPoster} />
       <div className="wall" ref={wallRef} aria-hidden="true"></div>
       <div className="glow" ref={glowRef}></div>

@@ -153,8 +153,12 @@ class EventSerializer(serializers.ModelSerializer):
 
     def get_music_style_label(self, obj):
         if not hasattr(self, "_music_labels"):
-            self._music_labels = dict(Event.Style.choices)
-            self._music_labels.update(MusicStyle.objects.values_list("slug", "name"))
+            shared = self.context.get("music_labels")
+            if shared is not None:
+                self._music_labels = shared
+            else:
+                self._music_labels = dict(Event.Style.choices)
+                self._music_labels.update(MusicStyle.objects.values_list("slug", "name"))
         return self._music_labels.get(obj.music_style, obj.music_style)
 
     def get_is_cancelled(self, obj):

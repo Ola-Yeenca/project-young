@@ -2,13 +2,14 @@ from django.db import connection, transaction
 from django.db.models import Prefetch
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import generics, viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
-from apps.core.models import FAQ, City, SiteSettings
+from apps.core.models import FAQ, City, MusicStyle, SiteSettings
 from apps.core.net import client_ip
 from apps.core.visitors import visitor_key
 from apps.crowd import taste
@@ -74,7 +75,9 @@ class TalentViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         params = self.request.query_params
-        qs = Talent.objects.published().select_related("city").prefetch_related("media")
+        qs = Talent.objects.published().select_related("city")
+        if self.action == "retrieve":
+            qs = qs.prefetch_related("media")
         if city := city_from(self.request):
             qs = qs.filter(city=city)
         if truthy(params.get("featured")):
@@ -87,12 +90,14 @@ class TalentViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class AlbumViewSet(viewsets.ReadOnlyModelViewSet):
-    """Gallery albums. Filters: ?city=valencia &event=<event-slug>"""
+    """Gallery albums. Filters: ?city=valencia &event=<event-slug> &include=items"""
 
     lookup_field = "slug"
 
     def get_serializer_class(self):
-        return s.AlbumDetailSerializer if self.action == "retrieve" else s.AlbumListSerializer
+        if self.action == "retrieve" or self.request.query_params.get("include") == "items":
+            return s.AlbumDetailSerializer
+        return s.AlbumListSerializer
 
     def get_queryset(self):
         qs = (
@@ -119,13 +124,18 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = s.ProductSerializer
     lookup_field = "slug"
 
+    def _requested_city(self):
+        if not hasattr(self, "_cached_city"):
+            self._cached_city = city_from(self.request)
+        return self._cached_city
+
     def get_queryset(self):
-        city = city_from(self.request)
+        city = self._requested_city()
         qs = Product.objects.for_city(city) if city else Product.objects.published()
         return qs.prefetch_related("variants", "images", Prefetch("prices", queryset=ProductPrice.objects.select_related("city")))
 
     def get_serializer_context(self):
-        return {**super().get_serializer_context(), "city": city_from(self.request)}
+        return {**super().get_serializer_context(), "city": self._requested_city()}
 
 
 class TrackList(generics.ListAPIView):
@@ -146,6 +156,78 @@ class FAQList(generics.ListAPIView):
 @permission_classes([AllowAny])
 def site(request):
     return Response(s.SiteSettingsSerializer(SiteSettings.load(), context={"request": request}).data)
+
+
+PUBLIC_CACHE = "public, max-age=30, stale-while-revalidate=300"
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def global_bootstrap(request):
+    """Global public site payload in one round trip: cities, site settings, FAQs and HOY Radio."""
+    ctx = {"request": request}
+    response = Response(
+        {
+            "cities": s.CitySerializer(City.objects.filter(is_active=True), many=True, context=ctx).data,
+            "site": s.SiteSettingsSerializer(SiteSettings.load(), context=ctx).data,
+            "faqs": s.FAQSerializer(FAQ.objects.filter(is_published=True), many=True, context=ctx).data,
+            "radio": s.TrackSerializer(Track.objects.published().select_related("city"), many=True, context=ctx).data,
+        }
+    )
+    response["Cache-Control"] = PUBLIC_CACHE
+    return response
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def city_bundle(request, slug):
+    """Full public payload for one city in one round trip (eliminates N+1 album & split event fetches)."""
+    city = get_object_or_404(City, slug=slug, is_active=True)
+    music_labels = dict(Event.Style.choices)
+    music_labels.update(MusicStyle.objects.values_list("slug", "name"))
+    event_ctx = {"request": request, "music_labels": music_labels}
+    ctx = {"request": request}
+
+    cutoff = timezone.now() - timezone.timedelta(hours=6)
+    all_events = list(
+        Event.objects.published().filter(city=city).select_related("city", "venue", "ticketing_mapping").prefetch_related("lineup")
+    )
+    upcoming = sorted((e for e in all_events if e.starts_at >= cutoff), key=lambda e: e.starts_at)
+    featured = sorted((e for e in upcoming if e.is_featured), key=lambda e: (e.featured_order, e.starts_at))
+    past = sorted((e for e in all_events if e.starts_at < cutoff), key=lambda e: e.starts_at, reverse=True)
+
+    talent = Talent.objects.published().filter(city=city).select_related("city")
+    albums = (
+        Album.objects.published()
+        .filter(city=city)
+        .select_related("city", "event")
+        .prefetch_related(
+            Prefetch(
+                "items",
+                queryset=AlbumItem.objects.filter(is_published=True).order_by("order", "id"),
+                to_attr="published_items",
+            )
+        )
+    )
+    products = Product.objects.for_city(city).prefetch_related(
+        "variants",
+        "images",
+        Prefetch("prices", queryset=ProductPrice.objects.select_related("city")),
+    )
+
+    response = Response(
+        {
+            "city": city.slug,
+            "featured": s.EventSerializer(featured, many=True, context=event_ctx).data,
+            "events": s.EventSerializer(upcoming, many=True, context=event_ctx).data,
+            "past": s.EventSerializer(past, many=True, context=event_ctx).data,
+            "talent": s.TalentListSerializer(talent, many=True, context=ctx).data,
+            "albums": s.AlbumDetailSerializer(albums, many=True, context=ctx).data,
+            "products": s.ProductSerializer(products, many=True, context={**ctx, "city": city}).data,
+        }
+    )
+    response["Cache-Control"] = PUBLIC_CACHE
+    return response
 
 
 @api_view(["GET"])

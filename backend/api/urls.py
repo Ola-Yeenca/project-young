@@ -11,6 +11,8 @@ router.register("gallery", views.AlbumViewSet, basename="album")
 router.register("products", views.ProductViewSet, basename="product")
 
 urlpatterns = [
+    path("global/", views.global_bootstrap, name="global-bootstrap"),
+    path("cities/<slug:slug>/bundle/", views.city_bundle, name="city-bundle"),
     path("", include(router.urls)),
     path("events/<slug:slug>/taste/", views.EventTaste.as_view(), name="event-taste"),
     path("faqs/", views.FAQList.as_view(), name="faq-list"),

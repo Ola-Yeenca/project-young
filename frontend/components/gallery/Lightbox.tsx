@@ -135,7 +135,9 @@ export function Lightbox({ shots, at, go, close }: { shots: Shot[]; at: number |
             {album.event && (
               <>
                 {" · "}
-                <Link href={`/events/${album.event}`}>Event →</Link>
+                <Link href={`/events/${album.event}`} onClick={close}>
+                  Event →
+                </Link>
               </>
             )}
           </span>

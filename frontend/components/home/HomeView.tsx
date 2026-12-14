@@ -42,7 +42,7 @@ export function HomeView() {
           </div>
         )}
         <Community />
-        <FloorStrip />
+        <FloorStrip titled />
         <Closing />
       </Fragment>
     </section>

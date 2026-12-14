@@ -1,13 +1,32 @@
 import type { Album, City, CityBundle, EventItem, FAQ, Global, Product, Site, Talent, Track } from "./types";
 
 /**
- * The API base. On the server we call the Django API directly; in the browser we call our own
- * origin and next.config rewrites /api/v1/* to the API, so no CORS is needed.
+ * The API base. On the server we prefer API_PROXY_URL (Railway's private network, avoiding a public
+ * internet/TLS hop on every SSR fetch) and fall back to NEXT_PUBLIC_API_URL. In the browser we call
+ * our own origin and next.config rewrites /api/v1/* to the API, so no CORS is needed.
  */
-export const SERVER_API = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8017/api/v1").replace(/\/$/, "");
+const PUBLIC_API = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8017/api/v1").replace(/\/$/, "");
+export const SERVER_API = (typeof window === "undefined" && process.env.API_PROXY_URL ? process.env.API_PROXY_URL : PUBLIC_API).replace(/\/$/, "");
 export const base = () => (typeof window === "undefined" ? SERVER_API : "/api/v1");
 
-const API_ORIGIN = new URL(SERVER_API).origin;
+const PUBLIC_ORIGIN = new URL(PUBLIC_API).origin;
+const SERVER_ORIGIN = new URL(SERVER_API).origin;
+const INTERNAL_MEDIA_PREFIX = SERVER_ORIGIN !== PUBLIC_ORIGIN ? `${SERVER_ORIGIN}/media/` : "";
+
+/** Rewrites any media URL Django built against a private server origin back to the public origin. */
+function rewriteInternalMedia<T>(value: T): T {
+  if (!INTERNAL_MEDIA_PREFIX) return value;
+  if (typeof value === "string") {
+    return (value.startsWith(INTERNAL_MEDIA_PREFIX) ? PUBLIC_ORIGIN + value.slice(SERVER_ORIGIN.length) : value) as T;
+  }
+  if (Array.isArray(value)) return value.map(rewriteInternalMedia) as T;
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) out[k] = rewriteInternalMedia(v);
+    return out as T;
+  }
+  return value;
+}
 
 /**
  * Media for canvas drawing (the record label reads pixels for its grain). URLs on the API's own
@@ -15,14 +34,15 @@ const API_ORIGIN = new URL(SERVER_API).origin;
  * Other origins (R2/CDN) are returned unchanged: those buckets need a CORS rule for the site.
  */
 export const mediaSrc = (url: string | null | undefined) =>
-  url && typeof window !== "undefined" && url.startsWith(API_ORIGIN + "/media/") ? url.slice(API_ORIGIN.length) : url ?? null;
+  url && typeof window !== "undefined" && url.startsWith(PUBLIC_ORIGIN + "/media/") ? url.slice(PUBLIC_ORIGIN.length) : url ?? null;
 
 type Page<T> = { results: T[]; next: string | null };
 
 export async function get<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(base() + path, { headers: { Accept: "application/json" }, ...init });
   if (!res.ok) throw new Error(`GET ${path} failed (${res.status})`);
-  return res.json() as Promise<T>;
+  const data = (await res.json()) as T;
+  return typeof window === "undefined" ? rewriteInternalMedia(data) : data;
 }
 
 /** Reads a list, following DRF page links. Unpaginated endpoints return a plain array. */
@@ -49,27 +69,37 @@ const safe = async <T>(p: Promise<T>, fallback: T): Promise<T> => {
 };
 
 export async function loadGlobal(): Promise<Global> {
-  const [cities, site, faqs, radio] = await Promise.all([
-    safe(list<City>("/cities/"), []),
-    safe(get<Site>("/site/"), null),
-    safe(list<FAQ>("/faqs/"), []),
-    safe(list<Track>("/radio/"), []),
-  ]);
-  return { cities, site, faqs, radio };
+  try {
+    return await get<Global>("/global/");
+  } catch {
+    const [cities, site, faqs, radio] = await Promise.all([
+      safe(list<City>("/cities/"), []),
+      safe(get<Site>("/site/"), null),
+      safe(list<FAQ>("/faqs/"), []),
+      safe(list<Track>("/radio/"), []),
+    ]);
+    return { cities, site, faqs, radio };
+  }
 }
 
 export async function loadCity(city: string): Promise<CityBundle> {
-  const q = `?city=${encodeURIComponent(city)}`;
-  const [featured, events, past, talent, albums, products] = await Promise.all([
-    safe(list<EventItem>(`/events/${q}&featured=1`), []),
-    safe(list<EventItem>(`/events/${q}`), []),
-    safe(list<EventItem>(`/events/${q}&when=past`), []),
-    safe(list<Talent>(`/talent/${q}`), []),
-    safe(list<Album>(`/gallery/${q}`), []),
-    safe(list<Product>(`/products/${q}`), []),
-  ]);
-  const full = await Promise.all(albums.map((a) => safe(get<Album>(`/gallery/${a.slug}/`), { ...a, items: [] })));
-  return { city, featured, events, past, talent, albums: full, products };
+  try {
+    return await get<CityBundle>(`/cities/${encodeURIComponent(city)}/bundle/`);
+  } catch {
+    const q = `?city=${encodeURIComponent(city)}`;
+    const [featured, events, past, talent, albums, products] = await Promise.all([
+      safe(list<EventItem>(`/events/${q}&featured=1`), []),
+      safe(list<EventItem>(`/events/${q}`), []),
+      safe(list<EventItem>(`/events/${q}&when=past`), []),
+      safe(list<Talent>(`/talent/${q}`), []),
+      safe(list<Album>(`/gallery/${q}&include=items`), []),
+      safe(list<Product>(`/products/${q}`), []),
+    ]);
+    const full = await Promise.all(
+      albums.map((a) => (Array.isArray(a.items) ? Promise.resolve(a) : safe(get<Album>(`/gallery/${a.slug}/`), { ...a, items: [] }))),
+    );
+    return { city, featured, events, past, talent, albums: full, products };
+  }
 }
 
 export type Sent = { ok: true; reference: string } | { ok: false; status: number; errors: Record<string, string> };

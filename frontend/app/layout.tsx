@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Geist } from "next/font/google";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { getCity, getGlobal } from "@/lib/server";
+import { SITE_URL } from "@/lib/site-url";
 import { SiteProvider } from "@/components/site";
 import { Dock, Footer, Header } from "@/components/shell";
 import { Analytics } from "@/components/analytics";
@@ -26,6 +27,7 @@ const display = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "House of Young", template: "%s · House of Young" },
   description:
     "House of Young (HOY) runs events and represents artists in Valencia and Lagos, and makes its own merch. The Vision Is Ours.",
@@ -34,10 +36,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 async function Site({ children }: { children: React.ReactNode }) {
-  const [jar, global] = await Promise.all([cookies(), getGlobal()]);
+  const jar = await cookies();
   const want = jar.get("hoy_city")?.value;
+  // Returning visitors already have a city cookie: fetch its bundle alongside global data.
+  const [global, prefetched] = await Promise.all([getGlobal(), want ? getCity(want).catch(() => null) : Promise.resolve(null)]);
   const slug = global.cities.find((c) => c.slug === want)?.slug ?? global.cities[0]?.slug;
-  const initial = slug ? await getCity(slug) : null;
+  const initial = slug ? (slug === want && prefetched ? prefetched : await getCity(slug)) : null;
   return (
     <SiteProvider global={global} initial={initial}>
       <Header />

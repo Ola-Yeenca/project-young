@@ -69,6 +69,12 @@ function EventCard({ e, past, taste, openTalent }: { e: EventItem; past: boolean
   const style = e.music_style_label || styleLabel(e.music_style);
   const i = (n: number) => ({ "--i": n }) as React.CSSProperties;
 
+  const notice = simulation
+    ? "Local ticket simulation. We take no money, and test tickets won't get you in."
+    : !checkout && !e.is_cancelled
+      ? "Registration for this event isn't open yet."
+      : "";
+
   return (
     <>
       <div className="hero-img">
@@ -106,9 +112,11 @@ function EventCard({ e, past, taste, openTalent }: { e: EventItem; past: boolean
                 {simulation ? "Get tickets · Nocheva" : sold ? "Join the waitlist" : price === null ? "Buy tickets" : `Buy tickets · ${money(e.currency_symbol, price)}`} <span className="ar">→</span>
               </a>
             )}
-            <p className="m" style={i(1)}>
-              {simulation ? "Local ticket simulation. We take no money, and test tickets won't get you in." : !checkout && !e.is_cancelled ? "Registration for this event isn't open yet." : ""}
-            </p>
+            {notice && (
+              <p className="m" style={i(1)}>
+                {notice}
+              </p>
+            )}
           </>
         )}
         {(e.caption || past) && (

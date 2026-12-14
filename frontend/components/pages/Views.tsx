@@ -11,7 +11,7 @@ import { Lineup } from "../home/Sections";
 import { countUp, Frames, IdxHead, interleave, NoDates, Row, type Rank } from "../home/sections/shared";
 import { ContactForm } from "../forms/ContactForm";
 import { ContactPortal, EventsPortal, GalleryPortal, ShopPortal, TalentPortal } from "./Portal";
-import { kindLabel, pad, seedOf, shipLine } from "@/lib/format";
+import { isHttp, kindLabel, pad, seedOf, shipLine } from "@/lib/format";
 import type { City, Product } from "@/lib/types";
 
 type CSS = React.CSSProperties;
@@ -203,12 +203,14 @@ function ProductFocus({ p, i, n, city, step, go }: { p: Product; i: number; n: n
         </div>
         <div className="obj">
           <Img src={src} alt={p.images[0]?.alt || p.name} seed={seedOf(p.slug)} w={700} h={700} />
-          <div className="mk">
-            <div>
-              <b>HOY</b>
-              <small>{p.name}</small>
+          {!isHttp(src) && (
+            <div className="mk">
+              <div>
+                <b>HOY</b>
+                <small>{p.name}</small>
+              </div>
             </div>
-          </div>
+          )}
         </div>
         <div className="r swap">
           <span className="mono" style={{ "--i": 0 } as CSS}>
@@ -225,7 +227,7 @@ function ProductFocus({ p, i, n, city, step, go }: { p: Product; i: number; n: n
           </div>
           {price?.checkout_url && (
             <a className="btn ink mag" style={{ "--i": 4 } as CSS} href={price.checkout_url} target="_blank" rel="noopener">
-              Buy <span className="ar">↗</span>
+              Buy{p.variants[size]?.label ? ` · ${p.variants[size].label}` : ""} <span className="ar">↗</span>
             </a>
           )}
         </div>
@@ -258,7 +260,7 @@ function Shop() {
   const p = products[Math.min(prod, n - 1)];
   // Prototype renderShop() rebuilds everything on a product change, so the swap/pop animations replay.
   return (
-    <div className="wrap blk" id="shop" key={prod}>
+    <div className="wrap blk" id="shop">
       <div className="sh" data-rv="">
         <h2>
           The <span className="it">merch</span>
@@ -266,7 +268,7 @@ function Shop() {
         <span className="r">{city ? shipLine(city) : ""}</span>
       </div>
       {p && city ? (
-        <ProductFocus p={p} i={prod} n={n} city={city} step={(d) => setProd((prod + d + n) % n)} go={setProd} />
+        <ProductFocus key={prod} p={p} i={prod} n={n} city={city} step={(d) => setProd((prod + d + n) % n)} go={setProd} />
       ) : bundle ? (
         <p className="mono">Merch drops soon</p>
       ) : null}

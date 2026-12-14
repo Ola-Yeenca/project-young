@@ -95,6 +95,51 @@ class ReadAPITests(HOYTestCase):
         self.assertEqual(detail["upcoming_events"][0]["slug"], e.slug)
         self.assertEqual(self.api.get("/api/v1/talent/hidden/").status_code, 404)
 
+    def test_global_bootstrap_and_city_bundle_match_individual_endpoints(self):
+        dj = f.talent(self.vlc, "DJ Tolu")
+        f.talent(self.vlc, "Hidden", is_published=False)
+        past_ev = f.event(self.vlc, title="Old Night", days=-10)
+        feat_b = f.event(self.vlc, title="Second Featured", days=8, is_featured=True, featured_order=2)
+        feat_a = f.event(self.vlc, title="First Featured", days=12, is_featured=True, featured_order=1)
+        normal = f.event(self.vlc, title="Regular Night", days=5)
+        normal.lineup.add(dj)
+        f.event(self.vlc, title="Draft Night", status=Event.Status.DRAFT)
+
+        album = Album.objects.create(title="Aftermovie", slug="aftermovie", city=self.vlc)
+        AlbumItem.objects.create(album=album, kind="video", video_url="https://youtu.be/1", order=1)
+        AlbumItem.objects.create(album=album, kind="video", video_url="https://youtu.be/hidden", order=2, is_published=False)
+
+        prod = Product.objects.create(name="HOY Tee", slug="hoy-tee", is_published=True)
+        ProductPrice.objects.create(product=prod, city=self.vlc, amount=Decimal("30.00"))
+        SiteSettings.load()
+
+        with self.assertNumQueries(4):
+            g = self.api.get("/api/v1/global/")
+        self.assertEqual(g.status_code, 200)
+        self.assertIn("max-age=30", g["Cache-Control"])
+        self.assertEqual([c["slug"] for c in g.json()["cities"]], ["lagos", "valencia"])
+
+        # Single city bundle: city, music_styles, events+lineup, talent, albums+items, products+variants+images+prices = 11 queries.
+        with self.assertNumQueries(11):
+            b = self.api.get("/api/v1/cities/valencia/bundle/")
+        self.assertEqual(b.status_code, 200)
+        self.assertIn("max-age=30", b["Cache-Control"])
+        data = b.json()
+        self.assertEqual(data["city"], "valencia")
+        self.assertEqual([e["slug"] for e in data["featured"]], [feat_a.slug, feat_b.slug])
+        self.assertEqual([e["slug"] for e in data["events"]], [normal.slug, feat_b.slug, feat_a.slug])
+        self.assertEqual([e["slug"] for e in data["past"]], [past_ev.slug])
+        self.assertEqual([t["slug"] for t in data["talent"]], [dj.slug])
+        self.assertEqual([a["slug"] for a in data["albums"]], ["aftermovie"])
+        self.assertEqual([i["video_url"] for i in data["albums"][0]["items"]], ["https://youtu.be/1"])
+        self.assertEqual([p["slug"] for p in data["products"]], ["hoy-tee"])
+
+        # Gallery ?include=items also returns items inline without extra requests.
+        gal = self.api.get("/api/v1/gallery/?city=valencia&include=items").json()["results"]
+        self.assertEqual([i["video_url"] for i in gal[0]["items"]], ["https://youtu.be/1"])
+
+        self.assertEqual(self.api.get("/api/v1/cities/paris/bundle/").status_code, 404)
+
     def test_gallery_detail_lists_items_in_order(self):
         album = Album.objects.create(title="Night", slug="night", city=self.vlc)
         AlbumItem.objects.create(album=album, kind="video", video_url="https://youtu.be/b", order=2)
